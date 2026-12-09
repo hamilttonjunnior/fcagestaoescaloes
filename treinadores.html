@@ -298,14 +298,14 @@
     ];
 
     const firebaseConfig = {
-      apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
-      authDomain: "gestaoescaloes.firebaseapp.com",
-      projectId: "gestaoescaloes",
-      storageBucket: "gestaoescaloes.firebasestorage.app",
-      messagingSenderId: "556102181401",
-      appId: "1:556102181401:web:950959d8b0493f9b7c8088",
-      measurementId: "G-CCJPK9595H"
-    };[cite: 2]
+      apiKey: "AIzaSyAi6xAyqxjunz8LlYV01D6c-Z_iHB1dZdo",
+      authDomain: "fcagestaoescalao.firebaseapp.com",
+      projectId: "fcagestaoescalao",
+      storageBucket: "fcagestaoescalao.firebasestorage.app",
+      messagingSenderId: "100421538069",
+      appId: "1:100421538069:web:f539d8ef32be94adc2d91c",
+      measurementId: "G-6JKS75YKZT"
+    };
 
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
@@ -405,7 +405,6 @@
 
         mostrarErroDb(
           `Firestore recusou ou falhou ao gravar (${err.code || 'erro_rede'}: ${err.message || err}). ` +
-          `Se o código for "permission-denied", verifique as regras de escrita da coleção "treinadores" no Firebase Console. ` +
           `Foi guardada uma cópia local de segurança no navegador.`
         );
         alert("Erro ao guardar na base de dados.");
