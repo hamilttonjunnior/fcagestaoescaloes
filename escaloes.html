@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FC Académicos · Consulta de Escalões</title>
+  <meta name="title" content="FC Académicos · Consulta de Escalões">
+  <meta name="description" content="Consulta de escalões e atletas para treinadores do FC Académicos.">
+
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      background-color: #111111;
+      color: #171717;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .label-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #404040;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .form-input-clean {
+      width: 100%;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.85rem;
+      color: #000000;
+      background-color: #fafafa;
+      outline: none;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .form-input-clean:focus {
+      background-color: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#111111]">
+
+  <!-- CABEÇALHO -->
+  <header class="bg-black text-white py-6 md:py-7 px-4 sm:px-6 md:px-10 border-b border-neutral-800 no-print">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <!-- ESPAÇO PARA LOGO DO CLUBE -->
+        <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">
+            FC ACADÉMICOS · ÉPOCA <span id="header-epoca">2026/2027</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+            Consulta de Escalões
+          </h1>
+          <p class="text-xs text-neutral-400 mt-1">
+            Consulta de plantéis alocados, números de inscrição FPV e situação de EMD por escalão.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-start md:justify-end">
+        <a href="index.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Gestão
+        </a>
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-white text-black text-xs font-bold hover:bg-neutral-200 transition">
+          Imprimir Lista
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 py-6 sm:py-8 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200 space-y-6">
+
+        <!-- CABEÇALHO DO RELATÓRIO -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-neutral-200">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-700 bg-neutral-200 px-2.5 py-1 rounded-full">
+              Visão de Consulta · Equipa Técnica
+            </span>
+            <h2 id="titulo-escalao-ativo" class="text-lg sm:text-2xl font-extrabold text-black mt-2">
+              Todos os Escalões Alocados
+            </h2>
+            <p id="subtitulo-treinadores" class="text-xs text-neutral-600 mt-0.5"></p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Atletas na Lista</div>
+            <div id="total-atletas-lista" class="text-2xl font-black text-black">0</div>
+          </div>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
+          <div>
+            <label class="label-title">ESCALÃO</label>
+            <select id="filtro-escalao" onchange="renderizarConsulta()" class="form-input-clean">
+              <option value="">Todos os Escalões</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">TREINADOR DESIGNADO</label>
+            <select id="filtro-treinador" onchange="renderizarConsulta()" class="form-input-clean">
+              <option value="">Todos os Treinadores</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">SITUAÇÃO EMD</label>
+            <select id="filtro-emd" onchange="renderizarConsulta()" class="form-input-clean">
+              <option value="">Todos</option>
+              <option value="em_dia">EMD OK (Aptas)</option>
+              <option value="pendente">EMD Pendente</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">PESQUISAR ATLETA / FPV</label>
+            <input type="text" id="filtro-busca" onkeyup="renderizarConsulta()" placeholder="Nome ou N.º FPV..." class="form-input-clean">
+          </div>
+        </div>
+
+        <!-- TABELA DE ATLETAS -->
+        <div class="overflow-x-auto -mx-4 sm:mx-0">
+          <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+            <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+              <thead>
+                <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                  <th class="p-3 whitespace-nowrap">#</th>
+                  <th class="p-3 whitespace-nowrap">Nome Completo</th>
+                  <th class="p-3 whitespace-nowrap">Data Nasc.</th>
+                  <th class="p-3 whitespace-nowrap">Escalão</th>
+                  <th class="p-3 whitespace-nowrap">Treinador</th>
+                  <th class="p-3 whitespace-nowrap">N.º FPV</th>
+                  <th class="p-3 whitespace-nowrap">EMD</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-consulta" class="divide-y divide-neutral-200 text-neutral-900">
+                <tr><td colspan="7" class="p-6 text-center text-neutral-500">A carregar escalões...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
+      authDomain: "gestaoescaloes.firebaseapp.com",
+      projectId: "gestaoescaloes",
+      storageBucket: "gestaoescaloes.firebasestorage.app",
+      messagingSenderId: "556102181401",
+      appId: "1:556102181401:web:950959d8b0493f9b7c8088",
+      measurementId: "G-CCJPK9595H"
+    };[cite: 2]
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    let atletasAlocados = [];
+    let treinadoresLista = [];
+    let escaloesLista = [];
+
+    function calcularIdade(dataNasc) {
+      if (!dataNasc) return '';
+      const nasc = new Date(dataNasc + 'T00:00:00');
+      if (isNaN(nasc)) return '';
+      const hoje = new Date();
+      let idade = hoje.getFullYear() - nasc.getFullYear();
+      const m = hoje.getMonth() - nasc.getMonth();
+      if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) {
+        idade--;
+      }
+      return idade >= 0 ? ` (${idade} anos)` : '';
+    }
+
+    async function carregarDadosConsulta() {
+      try {
+        const cfgDoc = await db.collection('config_sistema').doc('epoca').get();
+        if (cfgDoc.exists && cfgDoc.data().epocaAtual) {
+          document.getElementById('header-epoca').innerText = cfgDoc.data().epocaAtual;
+        }
+      } catch (e) {
+        console.warn("Época padrão mantida.", e);
+      }
+
+      const [snapEsc, snapTrein, snapAtl] = await Promise.all([
+        db.collection('escaloes').orderBy('nome', 'asc').get(),
+        db.collection('treinadores').orderBy('nome', 'asc').get(),
+        db.collection('atletas').orderBy('nome', 'asc').get()
+      ]);
+
+      escaloesLista = snapEsc.docs.map(d => ({ id: d.id, ...d.data() }));
+      treinadoresLista = snapTrein.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      // Exibe atletas já alocados a um escalão pela coordenação
+      atletasAlocados = snapAtl.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(a => Boolean(a.escalao));
+
+      preencherFiltros();
+      renderizarConsulta();
+    }
+
+    function preencherFiltros() {
+      const selEsc = document.getElementById('filtro-escalao');
+      const nomesEsc = new Set([
+        ...escaloesLista.map(e => e.nome),
+        ...atletasAlocados.map(a => a.escalao)
+      ]);
+
+      selEsc.innerHTML = `<option value="">Todos os Escalões</option>` +
+        Array.from(nomesEsc).sort().map(nome => `<option value="${nome}">${nome}</option>`).join('');
+
+      const selTrein = document.getElementById('filtro-treinador');
+      const nomesTrein = new Set([
+        ...treinadoresLista.map(t => t.nome).filter(Boolean),
+        ...atletasAlocados.map(a => a.treinadorNome).filter(Boolean)
+      ]);
+
+      selTrein.innerHTML = `<option value="">Todos os Treinadores</option>` +
+        Array.from(nomesTrein).sort().map(nome => `<option value="${nome}">${nome}</option>`).join('');
+    }
+
+    function renderizarConsulta() {
+      const escSel = document.getElementById('filtro-escalao').value;
+      const treinSel = document.getElementById('filtro-treinador').value;
+      const emdSel = document.getElementById('filtro-emd').value;
+      const busca = document.getElementById('filtro-busca').value.toLowerCase().trim();
+
+      document.getElementById('titulo-escalao-ativo').innerText = escSel || "Todos os Escalões Alocados";
+
+      if (escSel) {
+        const designados = treinadoresLista
+          .filter(t => Array.isArray(t.escaloesDesignados) && t.escaloesDesignados.includes(escSel))
+          .map(t => `${t.nome}${t.numeroFpv ? ` (FPV: ${t.numeroFpv})` : ''}`);
+
+        document.getElementById('subtitulo-treinadores').innerText = designados.length > 0
+          ? `Treinador(es) designado(s): ${designados.join(' · ')}`
+          : `Treinador(es) ainda não designados na ficha de treinadores para este escalão.`;
+      } else {
+        document.getElementById('subtitulo-treinadores').innerText =
+          "Selecione um escalão para ver os treinadores designados e conferir o plantel completo.";
+      }
+
+      const filtrados = atletasAlocados.filter(a => {
+        const matchEsc = !escSel || a.escalao === escSel;
+        const matchTrein = !treinSel || a.treinadorNome === treinSel;
+        const stEmd = a.emdStatus === 'em_dia' ? 'em_dia' : 'pendente';
+        const matchEmd = !emdSel || stEmd === emdSel;
+        const matchBusca = !busca ||
+          (a.nome && a.nome.toLowerCase().includes(busca)) ||
+          (a.licenca && a.licenca.toLowerCase().includes(busca));
+
+        return matchEsc && matchTrein && matchEmd && matchBusca;
+      });
+
+      document.getElementById('total-atletas-lista').innerText = filtrados.length;
+      const tbody = document.getElementById('tbody-consulta');
+      tbody.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-neutral-500">Nenhuma atleta encontrada para os filtros selecionados.</td></tr>';
+        return;
+      }
+
+      filtrados.forEach((a, idx) => {
+        const emdOk = a.emdStatus === 'em_dia';
+        const emdBadge = emdOk
+          ? `<span class="bg-black text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">EMD OK</span>`
+          : `<span class="bg-neutral-200 border border-neutral-400 text-neutral-900 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Pendente</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 text-neutral-500 font-semibold whitespace-nowrap">${idx + 1}</td>
+          <td class="p-3 font-bold text-black whitespace-nowrap">${a.nome || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${a.dataNascimento || '-'}${calcularIdade(a.dataNascimento)}</td>
+          <td class="p-3 font-semibold whitespace-nowrap">${a.escalao || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${a.treinadorNome || '<span class="text-neutral-400 italic">A definir</span>'}</td>
+          <td class="p-3 whitespace-nowrap">${a.licenca || '<span class="text-neutral-400 italic">Pendente</span>'}</td>
+          <td class="p-3 whitespace-nowrap">${emdBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    carregarDadosConsulta();
+  </script>
+</body>
+</html>
