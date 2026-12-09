@@ -186,7 +186,8 @@
     const PAVILHOES_BASE = [
       { nome: "Gonçalo Nunes", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] },
       { nome: "Alcaides Farias", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] },
-      { nome: "Manhente", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] }
+      { nome: "Manhente", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] },
+      { nome: "Adaúfe", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] }
     ];
 
     const TEMAS_PAVILHAO = [
@@ -210,6 +211,13 @@
         softBg: "bg-emerald-50/80",
         badge: "bg-emerald-100 text-emerald-950 border border-emerald-300",
         quadraHeader: "bg-emerald-900 text-white"
+      },
+      {
+        headerBg: "bg-violet-950 text-white",
+        borderCard: "border-violet-400",
+        softBg: "bg-violet-50/80",
+        badge: "bg-violet-100 text-violet-950 border border-violet-300",
+        quadraHeader: "bg-violet-900 text-white"
       },
       {
         headerBg: "bg-neutral-900 text-white",
@@ -264,7 +272,7 @@
     function obterTema(nomePavilhao) {
       const nomes = obterListaPavilhoes().map(p => chaveComparacao(p.nome));
       const idx = nomes.indexOf(chaveComparacao(nomePavilhao));
-      return TEMAS_PAVILHAO[idx >= 0 ? idx % TEMAS_PAVILHAO.length : 3];
+      return TEMAS_PAVILHAO[idx >= 0 ? idx % TEMAS_PAVILHAO.length : 4];
     }
 
     function limparFiltros() {
