@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FC Académicos · Mapa de Pavilhões & Quadras</title>
+  <meta name="title" content="FC Académicos · Mapa de Pavilhões & Quadras">
+  <meta name="description" content="Mapa visual por pavilhão e quadras (Quadra 1, Quadra 2 e Quadra 3) do FC Académicos.">
+
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      background-color: #111111;
+      color: #171717;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .label-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #404040;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .form-input-clean {
+      width: 100%;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      color: #000000;
+      background-color: #fafafa;
+      outline: none;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .form-input-clean:focus {
+      background-color: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .pav-bloco {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      main { background: #ffffff !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#111111]">
+
+  <!-- CABEÇALHO -->
+  <header class="bg-black text-white py-6 md:py-7 px-4 sm:px-6 md:px-10 border-b border-neutral-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">
+            FC ACADÉMICOS · ÉPOCA <span id="header-epoca">2026/2027</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+            Mapa Visual · Pavilhões & Quadras (1 · 2 · 3)
+          </h1>
+          <p class="text-xs text-neutral-400 mt-1">
+            Visualização rápida por pavilhão e quadras para consulta, afixação e exportação em PDF.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+        <a href="distribuicao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Editar Distribuição
+        </a>
+        <a href="consulta-distribuicao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Consulta
+        </a>
+        <button onclick="exportarMapaPDF()" class="px-4 py-2 rounded-lg bg-white text-black text-xs font-bold hover:bg-neutral-200 transition">
+          Exportar PDF
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Imprimir
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 py-6 sm:py-8 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <!-- FILTROS E LEGENDA -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 space-y-4 no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="label-title">PAVILHÃO</label>
+            <select id="filtro-pavilhao" onchange="renderizarMapa()" class="form-input-clean">
+              <option value="">Todos os pavilhões</option>
+            </select>
+          </div>
+          <div>
+            <label class="label-title">DIA DA SEMANA</label>
+            <select id="filtro-dia" onchange="renderizarMapa()" class="form-input-clean">
+              <option value="">Todos os dias</option>
+              <option value="Segunda-feira">Segunda-feira</option>
+              <option value="Terça-feira">Terça-feira</option>
+              <option value="Quarta-feira">Quarta-feira</option>
+              <option value="Quinta-feira">Quinta-feira</option>
+              <option value="Sexta-feira">Sexta-feira</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </div>
+          <div>
+            <label class="label-title">ESCALÃO / TREINADOR</label>
+            <input type="text" id="filtro-texto" onkeyup="renderizarMapa()" placeholder="Pesquisar escalão ou treinador..." class="form-input-clean">
+          </div>
+          <div class="flex items-end">
+            <button onclick="limparFiltros()" class="w-full px-3.5 py-2 rounded-lg border border-neutral-300 bg-neutral-50 hover:bg-neutral-100 text-xs font-bold text-neutral-800 transition">
+              Limpar Filtros
+            </button>
+          </div>
+        </div>
+
+        <div id="legenda-pavilhoes" class="flex flex-wrap items-center gap-2 pt-2 border-t border-neutral-100 text-xs"></div>
+      </div>
+
+      <!-- MAPA IMPRIMÍVEL / PDF -->
+      <div id="mapa-export-area" class="print-card space-y-6">
+        <div class="bg-white px-5 py-4 rounded-2xl border border-neutral-300 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <div class="flex items-center gap-3">
+            <img src="logo.png" alt="FC Académicos" class="w-10 h-10 object-contain">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-neutral-500">FC ACADÉMICOS · MAPA DE QUADRAS</div>
+              <h2 id="titulo-resumo-mapa" class="text-base sm:text-lg font-black text-black">
+                Distribuição por Pavilhão · Quadra 1 · Quadra 2 · Quadra 3
+              </h2>
+            </div>
+          </div>
+          <div id="subtitulo-resumo-mapa" class="text-xs font-bold text-neutral-600">
+            Época 2026/2027
+          </div>
+        </div>
+
+        <div id="conteudo-mapa" class="space-y-6"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAi6xAyqxjunz8LlYV01D6c-Z_iHB1dZdo",
+      authDomain: "fcagestaoescalao.firebaseapp.com",
+      projectId: "fcagestaoescalao",
+      storageBucket: "fcagestaoescalao.firebasestorage.app",
+      messagingSenderId: "100421538069",
+      appId: "1:100421538069:web:f539d8ef32be94adc2d91c",
+      measurementId: "G-6JKS75YKZT"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    const PAVILHOES_BASE = [
+      { nome: "Gonçalo Nunes", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] },
+      { nome: "Alcaides Farias", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] },
+      { nome: "Manhente", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] }
+    ];
+
+    const TEMAS_PAVILHAO = [
+      {
+        headerBg: "bg-sky-950 text-white",
+        borderCard: "border-sky-400",
+        softBg: "bg-sky-50/80",
+        badge: "bg-sky-100 text-sky-950 border border-sky-300",
+        quadraHeader: "bg-sky-900 text-white"
+      },
+      {
+        headerBg: "bg-amber-950 text-white",
+        borderCard: "border-amber-400",
+        softBg: "bg-amber-50/80",
+        badge: "bg-amber-100 text-amber-950 border border-amber-300",
+        quadraHeader: "bg-amber-900 text-white"
+      },
+      {
+        headerBg: "bg-emerald-950 text-white",
+        borderCard: "border-emerald-400",
+        softBg: "bg-emerald-50/80",
+        badge: "bg-emerald-100 text-emerald-950 border border-emerald-300",
+        quadraHeader: "bg-emerald-900 text-white"
+      },
+      {
+        headerBg: "bg-neutral-900 text-white",
+        borderCard: "border-neutral-400",
+        softBg: "bg-neutral-50",
+        badge: "bg-neutral-200 text-neutral-900 border border-neutral-300",
+        quadraHeader: "bg-neutral-800 text-white"
+      }
+    ];
+
+    let polos = [];
+    let sessoes = [];
+    let epocaTexto = "2026/2027";
+
+    function normalizarTexto(str) {
+      return (str || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function chaveComparacao(str) {
+      return normalizarTexto(str).toLowerCase();
+    }
+
+    function obterListaPavilhoes() {
+      const mapa = new Map();
+      PAVILHOES_BASE.forEach(p => {
+        mapa.set(chaveComparacao(p.nome), { nome: p.nome, quadras: [...p.quadras] });
+      });
+      polos.forEach(p => {
+        const nomeLimpo = normalizarTexto(p.nome);
+        if (!nomeLimpo) return;
+        const chave = chaveComparacao(nomeLimpo);
+        if (!mapa.has(chave)) {
+          mapa.set(chave, { nome: nomeLimpo, quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] });
+        }
+      });
+      sessoes.forEach(s => {
+        const nomeLimpo = normalizarTexto(s.pavilhao);
+        if (!nomeLimpo) return;
+        const chave = chaveComparacao(nomeLimpo);
+        if (!mapa.has(chave)) {
+          mapa.set(chave, { nome: nomeLimpo, quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] });
+        }
+        const item = mapa.get(chave);
+        const qLimpa = normalizarTexto(s.quadra) || "Quadra 1";
+        if (!item.quadras.some(q => chaveComparacao(q) === chaveComparacao(qLimpa))) {
+          item.quadras.push(qLimpa);
+        }
+      });
+      return Array.from(mapa.values());
+    }
+
+    function obterTema(nomePavilhao) {
+      const nomes = obterListaPavilhoes().map(p => chaveComparacao(p.nome));
+      const idx = nomes.indexOf(chaveComparacao(nomePavilhao));
+      return TEMAS_PAVILHAO[idx >= 0 ? idx % TEMAS_PAVILHAO.length : 3];
+    }
+
+    function limparFiltros() {
+      document.getElementById('filtro-pavilhao').value = '';
+      document.getElementById('filtro-dia').value = '';
+      document.getElementById('filtro-texto').value = '';
+      renderizarMapa();
+    }
+
+    async function carregarMapa() {
+      try {
+        const docEpoca = await db.collection('config_sistema').doc('epoca').get();
+        if (docEpoca.exists && docEpoca.data().epocaAtual) {
+          epocaTexto = docEpoca.data().epocaAtual;
+        }
+      } catch (e) {}
+
+      document.getElementById('header-epoca').innerText = epocaTexto;
+      document.getElementById('subtitulo-resumo-mapa').innerText = `Época ${epocaTexto}`;
+
+      const [snapPolos, snapSessoes] = await Promise.all([
+        db.collection('polos').get(),
+        db.collection('distribuicao_pavilhoes').get()
+      ]);
+
+      polos = snapPolos.docs.map(d => ({ id: d.id, ...d.data() }));
+      sessoes = snapSessoes.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      const listaPav = obterListaPavilhoes();
+      const selectPav = document.getElementById('filtro-pavilhao');
+      const atual = selectPav.value;
+      selectPav.innerHTML =
+        `<option value="">Todos os pavilhões</option>` +
+        listaPav.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
+      if (atual) selectPav.value = atual;
+
+      renderizarMapa();
+    }
+
+    function renderizarMapa() {
+      const pavFiltro = document.getElementById('filtro-pavilhao').value;
+      const diaFiltro = document.getElementById('filtro-dia').value;
+      const textoFiltro = document.getElementById('filtro-texto').value.toLowerCase().trim();
+
+      const listaPav = obterListaPavilhoes();
+      document.getElementById('legenda-pavilhoes').innerHTML =
+        `<span class="font-bold text-neutral-600 uppercase text-[10px] tracking-wider mr-1">Cores por Pavilhão:</span>` +
+        listaPav.map(p => {
+          const tema = obterTema(p.nome);
+          return `<span class="px-2.5 py-1 rounded-full font-bold text-[11px] ${tema.badge}">${p.nome}</span>`;
+        }).join('');
+
+      const filtradas = sessoes.filter(s => {
+        const matchPav = !pavFiltro || chaveComparacao(s.pavilhao) === chaveComparacao(pavFiltro);
+        const matchDia = !diaFiltro || s.dia === diaFiltro;
+        const matchTexto = !textoFiltro ||
+          (s.escalao && s.escalao.toLowerCase().includes(textoFiltro)) ||
+          (s.treinador && s.treinador.toLowerCase().includes(textoFiltro)) ||
+          (s.observacoes && s.observacoes.toLowerCase().includes(textoFiltro));
+        return matchPav && matchDia && matchTexto;
+      }).sort((a, b) => (a.inicio || '').localeCompare(b.inicio || ''));
+
+      const pavilhoesVisiveis = listaPav.filter(p =>
+        !pavFiltro || chaveComparacao(p.nome) === chaveComparacao(pavFiltro)
+      );
+
+      const ordemDias = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"];
+      const diasPresentes = Array.from(new Set(filtradas.map(s => s.dia).filter(Boolean)));
+      const diasExibidos = diaFiltro
+        ? [diaFiltro]
+        : (diasPresentes.length > 0
+            ? ordemDias.filter(d => diasPresentes.includes(d)).concat(diasPresentes.filter(d => !ordemDias.includes(d)))
+            : ["Terça-feira", "Quarta-feira", "Sexta-feira"]);
+
+      const container = document.getElementById('conteudo-mapa');
+      container.innerHTML = pavilhoesVisiveis.map(pav => {
+        const tema = obterTema(pav.nome);
+        const quadrasPadrao = ["Quadra 1", "Quadra 2", "Quadra 3"];
+        const quadras = Array.from(new Set([...quadrasPadrao, ...pav.quadras]));
+
+        const diasHtml = diasExibidos.map(dia => {
+          const sessoesDia = filtradas.filter(s =>
+            chaveComparacao(s.pavilhao) === chaveComparacao(pav.nome) && s.dia === dia
+          );
+
+          const colunasHtml = quadras.map(quadra => {
+            const itens = sessoesDia.filter(s =>
+              chaveComparacao(s.quadra || "Quadra 1") === chaveComparacao(quadra)
+            );
+
+            const cardsHtml = itens.length > 0
+              ? itens.map(item => `
+                  <div class="bg-white border border-neutral-300 rounded-xl p-3 space-y-1">
+                    <div class="text-[11px] font-extrabold inline-block px-2 py-0.5 rounded ${tema.badge}">
+                      ${item.inicio || '--:--'}${item.fim ? ` – ${item.fim}` : ''}
+                    </div>
+                    <div class="text-sm font-black text-black pt-0.5">${item.escalao || 'Sem escalão'}</div>
+                    ${item.treinador ? `<div class="text-xs font-semibold text-neutral-700">${item.treinador}</div>` : ''}
+                    ${item.observacoes ? `<div class="text-[11px] text-neutral-500">${item.observacoes}</div>` : ''}
+                  </div>
+                `).join('')
+              : `<div class="min-h-[76px] border border-dashed border-neutral-300 rounded-xl flex items-center justify-center text-xs text-neutral-400 p-2">
+                   Livre
+                 </div>`;
+
+            return `
+              <div class="rounded-xl border border-neutral-300 bg-white overflow-hidden flex flex-col">
+                <div class="${tema.quadraHeader} px-3 py-2 text-xs font-extrabold uppercase tracking-wider flex justify-between items-center">
+                  <span>${quadra}</span>
+                  <span class="text-[10px] opacity-80">${itens.length}</span>
+                </div>
+                <div class="p-2.5 space-y-2 flex-1 ${tema.softBg}">
+                  ${cardsHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="space-y-2">
+              <div class="text-xs font-black uppercase tracking-wider text-neutral-800 border-b border-neutral-200 pb-1">
+                ${dia}
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${colunasHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <section class="pav-bloco bg-white rounded-2xl border-2 ${tema.borderCard} overflow-hidden shadow-sm">
+            <div class="${tema.headerBg} px-5 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest opacity-75">Pavilhão</span>
+                <h3 class="text-lg sm:text-xl font-black">${pav.nome}</h3>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/15">
+                Quadra 1 · Quadra 2 · Quadra 3
+              </span>
+            </div>
+            <div class="p-4 sm:p-6 space-y-5">
+              ${diasHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function exportarMapaPDF() {
+      const elemento = document.getElementById('mapa-export-area');
+      const opt = {
+        margin: [6, 6, 6, 6],
+        filename: `Mapa_Pavilhoes_Quadras_1_2_3.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+      };
+      html2pdf().set(opt).from(elemento).save();
+    }
+
+    window.addEventListener('DOMContentLoaded', carregarMapa);
+  </script>
+</body>
+</html>
