@@ -6,7 +6,7 @@
 
   <title>FC Académicos · Ficha de Inscrição de Atleta</title>
   <meta name="title" content="FC Académicos · Ficha de Inscrição de Atleta">
-  <meta name="description" content="Formulário oficial de inscrição de atletas do FC Académicos para a época 2026/2027.">
+  <meta name="description" content="Ficha oficial de inscrição de atleta do FC Académicos para a época desportiva.">
 
   <link rel="icon" type="image/png" href="logo.png">
 
@@ -28,7 +28,7 @@
       color: #404040;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
       display: block;
     }
 
@@ -36,8 +36,8 @@
       width: 100%;
       border: 1px solid #d4d4d4;
       border-radius: 0.5rem;
-      padding: 0.65rem 0.85rem;
-      font-size: 0.875rem;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.85rem;
       color: #000000;
       background-color: #fafafa;
       outline: none;
@@ -50,38 +50,22 @@
       box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
     }
 
-    .section-header {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.8rem;
+    .section-divider {
+      font-size: 0.75rem;
       font-weight: 800;
-      color: #000000;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding-bottom: 0.5rem;
-      border-bottom: 2px solid #171717;
-      margin-bottom: 1.25rem;
-    }
-
-    .sub-text {
-      font-size: 0.725rem;
-      color: #525252;
-      margin-top: 0.35rem;
-      line-height: 1.3;
+      letter-spacing: 0.08em;
+      color: #000000;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 0.45rem;
+      margin-bottom: 1rem;
     }
 
     .pdf-document {
       background: #ffffff;
       color: #171717;
-      padding: 1.25rem;
+      padding: 1.5rem;
       font-family: 'Segoe UI', system-ui, sans-serif;
-    }
-
-    @media (min-width: 640px) {
-      .pdf-document {
-        padding: 2rem;
-      }
     }
 
     .pdf-header {
@@ -130,350 +114,189 @@
       margin-top: 0.1rem;
       word-break: break-word;
     }
-
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
-      .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#111111]">
 
-  <!-- CABEÇALHO PRETO / GRAFITE -->
-  <header class="bg-black text-white py-6 md:py-8 px-4 sm:px-6 md:px-12 border-b border-neutral-800 no-print">
-    <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+  <!-- CABEÇALHO -->
+  <header class="bg-black text-white py-6 md:py-7 px-4 sm:px-6 md:px-10 border-b border-neutral-800">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
 
-      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 w-full md:w-auto">
-        <!-- ESPAÇO PARA LOGO DO CLUBE -->
-        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
           <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
         </div>
         <div>
-          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">FC ACADÉMICOS · ÉPOCA 2026 / 2027</div>
-          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">Ficha de Inscrição de Atleta</h1>
-          <p class="text-xs text-neutral-400 mt-1 max-w-2xl">
-            Preencha os dados do/a atleta. O escalão e o treinador serão definidos pela coordenação e será gerada a ficha em PDF.
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">
+            FC ACADÉMICOS · ÉPOCA <span id="header-epoca">2026/2027</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+            Ficha de Inscrição de Atleta
+          </h1>
+          <p class="text-xs text-neutral-400 mt-1">
+            Registo de dados pessoais, documentação, saúde e residência para alocação de escalão pela coordenação.
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
-        <button onclick="mudarAba('inscricao')" id="btn-tab-form" class="hidden px-4 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
-          Formulário
-        </button>
-        <button onclick="mudarAba('admin')" id="btn-tab-admin" class="px-4 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
-          Registos & Fichas
-        </button>
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
+        <a href="treinadores.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Treinadores
+        </a>
+        <a href="escaloes.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Consulta Escalões
+        </a>
+        <a href="distribuicao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Distribuição
+        </a>
+        <a href="index.html" class="px-3.5 py-2 rounded-lg border border-white bg-white text-xs font-bold text-black hover:bg-neutral-200 transition">
+          Gestão
+        </a>
       </div>
 
     </div>
   </header>
 
   <!-- CONTEÚDO PRINCIPAL -->
-  <main class="flex-1 py-6 sm:py-10 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
+  <main class="flex-1 py-6 sm:py-8 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
     <div class="max-w-5xl mx-auto">
 
-      <!-- SECÇÃO 1: FORMULÁRIO DE REGISTO -->
-      <section id="sec-inscricao" class="block">
-        <div id="form-container" class="print-card bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-neutral-200 p-4 sm:p-8 md:p-12 max-w-5xl mx-auto">
-
-          <!-- BANNER DE EDIÇÃO -->
-          <div id="banner-edicao" class="hidden mb-6 sm:mb-8 p-4 bg-neutral-100 border border-neutral-400 rounded-2xl flex flex-col sm:flex-row gap-2 sm:gap-0 justify-between items-start sm:items-center text-xs text-neutral-900">
-            <span class="font-medium">A editar a ficha de: <strong id="nome-atleta-editando"></strong></span>
-            <button type="button" onclick="cancelarEdicao()" class="text-black underline hover:no-underline font-bold">Cancelar Edição</button>
+      <!-- CONFIRMAÇÃO E FICHA PDF -->
+      <div id="area-confirmacao" class="hidden bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border-2 border-black space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-neutral-200 pb-4">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-black text-white px-2.5 py-1 rounded-full">
+              Inscrição Registada
+            </span>
+            <h2 class="text-xl font-extrabold text-black mt-2">Ficha Guardada com Sucesso</h2>
+            <p class="text-xs text-neutral-600 mt-0.5">
+              A atleta ficou registada como <strong>Aguardando Escalão</strong> e com <strong>EMD Pendente</strong> para validação da coordenação.
+            </p>
           </div>
-
-          <form id="athleteForm" onsubmit="salvarAtleta(event)" class="space-y-6 sm:space-y-8">
-
-            <!-- DADOS PESSOAIS -->
-            <div>
-              <div class="section-header">
-                <span>01</span> Dados Pessoais & Enquadramento Inicial
-              </div>
-
-              <div class="space-y-4 sm:space-y-6">
-                <div>
-                  <label class="label-title">NOME COMPLETO DO/A ATLETA *</label>
-                  <input type="text" id="nome" required placeholder="Nome como consta no documento de identificação" class="form-input-clean">
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <label class="label-title">N.º DE INSCRIÇÃO / LICENÇA FPV</label>
-                    <input type="text" id="licenca" placeholder="Ex.: 123456 (opcional no 1.º registo)" class="form-input-clean">
-                    <p class="sub-text">Se ainda não tiver número FPV, deixe em branco e atualize depois.</p>
-                  </div>
-                  <div>
-                    <label class="label-title">COMPROMISSO GRUPO/EQUIPA DESPORTO ESCOLAR *</label>
-                    <select id="compromissoEscolar" required class="form-input-clean">
-                      <option value="">Selecione</option>
-                      <option value="Sim">Sim (Compromete-se a participar)</option>
-                      <option value="Não">Não</option>
-                      <option value="N/A">Não Aplicável</option>
-                    </select>
-                    <p class="sub-text">Caso a unidade educativa de proveniência disponha de oferta, cumprindo o perfil do atleta definido para 2026-2027.</p>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <label class="label-title">DATA DE NASCIMENTO *</label>
-                    <input type="date" id="dataNascimento" required class="form-input-clean">
-                  </div>
-                  <div>
-                    <label class="label-title">PREFERÊNCIA / SUGESTÃO DE ESCALÃO</label>
-                    <select id="escalaoSugerido" class="form-input-clean">
-                      <option value="">A definir pela coordenação (Recomendado)</option>
-                      <option value="Minis A">Minis A</option>
-                      <option value="Minis B">Minis B</option>
-                      <option value="Infantis">Infantis</option>
-                      <option value="Iniciadas/os">Iniciadas / Iniciados</option>
-                      <option value="Cadetes">Cadetes</option>
-                      <option value="Juvenis">Juvenis</option>
-                      <option value="Juniores">Juniores</option>
-                      <option value="Seniores">Seniores</option>
-                      <option value="Veteranos">Veteranos</option>
-                    </select>
-                    <p class="sub-text">Entra como <strong>Aguardando Escalão</strong> até validação do coordenador.</p>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <label class="label-title">NACIONALIDADE *</label>
-                    <input type="text" id="nacionalidade" value="Portuguesa" required class="form-input-clean">
-                  </div>
-                  <div>
-                    <label class="label-title">NATURALIDADE *</label>
-                    <input type="text" id="naturalidade" placeholder="Concelho / freguesia" required class="form-input-clean">
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <label class="label-title">NOME DO PAI</label>
-                    <input type="text" id="nomePai" class="form-input-clean">
-                  </div>
-                  <div>
-                    <label class="label-title">NOME DA MÃE</label>
-                    <input type="text" id="nomeMae" class="form-input-clean">
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- DOCUMENTOS E IDENTIFICAÇÃO -->
-            <div>
-              <div class="section-header">
-                <span>02</span> Documentos de Identificação
-              </div>
-
-              <div class="space-y-4 sm:space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <label class="label-title">N.º CC / PASSAPORTE / TÍTULO DE RESIDÊNCIA *</label>
-                    <input type="text" id="documentoId" required class="form-input-clean">
-                  </div>
-                  <div>
-                    <label class="label-title">VALIDADE DO DOCUMENTO *</label>
-                    <input type="date" id="validadeDoc" required class="form-input-clean">
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <label class="label-title">NÚMERO IDENTIFICAÇÃO FISCAL (NIF) *</label>
-                    <input type="text" id="nif" required maxlength="9" placeholder="9 dígitos" class="form-input-clean">
-                  </div>
-                  <div>
-                    <label class="label-title">NÚMERO DE UTENTE *</label>
-                    <input type="text" id="numeroUtente" required class="form-input-clean">
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- CONTACTOS E RESIDÊNCIA -->
-            <div>
-              <div class="section-header">
-                <span>03</span> Contactos & Localização
-              </div>
-
-              <div class="space-y-4 sm:space-y-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <label class="label-title">CONTACTO TELEFÓNICO *</label>
-                    <input type="tel" id="telefone" required placeholder="+351 900 000 000" class="form-input-clean">
-                  </div>
-                  <div>
-                    <label class="label-title">CÓDIGO POSTAL *</label>
-                    <input type="text" id="codigoPostal" required placeholder="4750-000" pattern="\d{4}-\d{3}" class="form-input-clean">
-                  </div>
-                </div>
-
-                <div>
-                  <label class="label-title">MORADA *</label>
-                  <textarea id="morada" required rows="2" placeholder="Rua, n.º, andar, localidade" class="form-input-clean resize-none"></textarea>
-                </div>
-              </div>
-            </div>
-
-            <!-- BOTÕES DE AÇÃO -->
-            <div class="no-print pt-6 sm:pt-8 border-t border-neutral-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <button type="submit" id="btnSalvar" class="w-full sm:w-auto bg-black hover:bg-neutral-800 text-white font-semibold text-xs px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
-                <span id="btnSalvarTexto">Guardar & Gerar Ficha em PDF</span>
-              </button>
-
-              <button type="button" onclick="limparFormulario()" class="w-full sm:w-auto bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-semibold text-xs px-5 py-3.5 rounded-xl border border-neutral-300 flex items-center justify-center gap-1.5 transition sm:ml-auto">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                Limpar
-              </button>
-            </div>
-
-          </form>
-
-        </div>
-      </section>
-
-      <!-- SECÇÃO 2: CONSULTA / REGISTOS -->
-      <section id="sec-admin" class="hidden">
-
-        <div id="admin-login-box" class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-neutral-200 mt-4 sm:mt-6">
-          <h2 class="text-xl font-bold text-black text-center mb-1">Acesso Reservado</h2>
-          <p class="text-xs text-neutral-500 text-center mb-6">Coordenação, Direção & Suporte</p>
-
-          <form onsubmit="autenticarAdmin(event)" class="space-y-4">
-            <div>
-              <label class="label-title">UTILIZADOR</label>
-              <input type="text" id="login-user" required placeholder="ex: hamiltonjunior" class="form-input-clean">
-            </div>
-            <div>
-              <label class="label-title">PALAVRA-PASSE</label>
-              <input type="password" id="login-pass" required class="form-input-clean">
-            </div>
-            <button type="submit" class="w-full bg-black hover:bg-neutral-800 text-white font-medium py-2.5 rounded-lg text-xs uppercase tracking-wider transition">
-              Iniciar Sessão
+          <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+            <button type="button" onclick="descarregarPdfAtual()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold transition">
+              Descarregar PDF
             </button>
-          </form>
+            <button type="button" onclick="novaInscricao()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold border border-neutral-300 transition">
+              Nova Inscrição
+            </button>
+          </div>
         </div>
 
-        <div id="admin-dashboard" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl shadow-sm border border-neutral-200">
+        <div id="preview-ficha-pdf" class="pdf-document border border-neutral-300 rounded-2xl"></div>
+      </div>
 
-          <div class="no-print border-b border-neutral-200 pb-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <span id="user-badge" class="bg-neutral-200 text-neutral-900 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Sessão Ativa</span>
-              <h2 class="text-xl sm:text-2xl font-bold text-black mt-2">Atletas Registados & Reimpressão de Fichas</h2>
+      <!-- FORMULÁRIO DE INSCRIÇÃO -->
+      <form id="form-inscricao" onsubmit="submeterInscricao(event)" class="bg-white p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200 space-y-8">
+
+        <!-- 01 DADOS PESSOAIS -->
+        <div>
+          <h2 class="section-divider">01 Dados Pessoais do Atleta</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+              <label class="label-title">NOME COMPLETO *</label>
+              <input type="text" id="atl-nome" required placeholder="Nome completo da atleta / jogador" class="form-input-clean">
             </div>
-            <div class="flex flex-wrap gap-2 w-full md:w-auto">
-              <button onclick="window.print()" class="bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition flex items-center justify-center gap-1.5 flex-1 md:flex-none">
-                Imprimir Lista
-              </button>
-              <button onclick="logoutAdmin()" class="bg-neutral-100 hover:bg-neutral-200 text-neutral-900 text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-neutral-300 transition">
-                Sair
-              </button>
+
+            <div>
+              <label class="label-title">DATA DE NASCIMENTO *</label>
+              <input type="date" id="atl-nascimento" required class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">NACIONALIDADE *</label>
+              <input type="text" id="atl-nacionalidade" required placeholder="Ex.: Portuguesa / Brasileira" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">NATURALIDADE</label>
+              <input type="text" id="atl-naturalidade" placeholder="Ex.: Barcelos / Viana do Castelo" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">CONTACTO TELEFÓNICO *</label>
+              <input type="tel" id="atl-telefone" required placeholder="Ex.: 912 000 000" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">N.º LICENÇA / INSCRIÇÃO FPV</label>
+              <input type="text" id="atl-licenca" placeholder="Opcional (preenchido pela coordenação)" class="form-input-clean">
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="label-title">ENCARREGADO DE EDUCAÇÃO / CONTACTO DE EMERGÊNCIA</label>
+              <input type="text" id="atl-encarregado" placeholder="Nome e telefone de emergência" class="form-input-clean">
             </div>
           </div>
-
-          <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
-            <div>
-              <label class="label-title">PESQUISAR NOME / NIF / FPV</label>
-              <input type="text" id="filtro-pesquisa" onkeyup="filtrarTabela()" placeholder="Digite para procurar..." class="form-input-clean">
-            </div>
-            <div>
-              <label class="label-title">FILTRAR POR SITUAÇÃO / ESCALÃO</label>
-              <select id="filtro-escalao" onchange="filtrarTabela()" class="form-input-clean">
-                <option value="">Todos os Registos</option>
-                <option value="__AGUARDANDO__">Aguardando Escalão</option>
-                <option value="Minis A">Minis A</option>
-                <option value="Minis B">Minis B</option>
-                <option value="Infantis">Infantis</option>
-                <option value="Iniciadas/os">Iniciadas / Iniciados</option>
-                <option value="Cadetes">Cadetes</option>
-                <option value="Juvenis">Juvenis</option>
-                <option value="Juniores">Juniores</option>
-                <option value="Seniores">Seniores</option>
-                <option value="Veteranos">Veteranos</option>
-              </select>
-            </div>
-            <div class="flex items-end">
-              <span id="total-registos" class="text-xs text-neutral-600 font-semibold mb-2">Total de registos: 0</span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto -mx-4 sm:mx-0">
-            <div class="inline-block min-w-full align-middle px-4 sm:px-0">
-              <table class="min-w-full text-left border-collapse text-xs md:text-sm">
-                <thead>
-                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
-                    <th class="p-3 whitespace-nowrap">Nome do Atleta</th>
-                    <th class="p-3 whitespace-nowrap">Escalão</th>
-                    <th class="p-3 whitespace-nowrap">N.º FPV</th>
-                    <th class="p-3 whitespace-nowrap">Data Nasc.</th>
-                    <th class="p-3 whitespace-nowrap">EMD</th>
-                    <th class="p-3 whitespace-nowrap">Contacto</th>
-                    <th class="p-3 no-print text-center whitespace-nowrap">Ações</th>
-                  </tr>
-                </thead>
-                <tbody id="tabela-atletas-body" class="divide-y divide-neutral-200 text-neutral-900">
-                </tbody>
-              </table>
-            </div>
-          </div>
-
         </div>
 
-      </section>
+        <!-- 02 DOCUMENTAÇÃO & SAÚDE -->
+        <div>
+          <h2 class="section-divider">02 Documentação & Saúde</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <label class="label-title">DOC. IDENTIFICAÇÃO (CC / AR / PASSAPORTE) *</label>
+              <input type="text" id="atl-doc" required placeholder="Número do documento" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">VALIDADE DO DOCUMENTO</label>
+              <input type="date" id="atl-validade" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">NIF</label>
+              <input type="text" id="atl-nif" placeholder="Ex.: 123456789" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">N.º UTENTE DE SAÚDE</label>
+              <input type="text" id="atl-utente" placeholder="Número de utente" class="form-input-clean">
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 RESIDÊNCIA & LOCALIZAÇÃO -->
+        <div>
+          <h2 class="section-divider">03 Residência & Localização</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="label-title">CÓDIGO POSTAL *</label>
+              <input type="text" id="atl-cp" required placeholder="Ex.: 4750-000" class="form-input-clean">
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="label-title">MORADA RESIDENCIAL *</label>
+              <input type="text" id="atl-morada" required placeholder="Rua, n.º, andar, freguesia / localidade" class="form-input-clean">
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTÕES -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t border-neutral-200">
+          <button type="submit" id="btn-submeter-atl" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider transition">
+            Submeter Inscrição
+          </button>
+
+          <button type="button" onclick="document.getElementById('form-inscricao').reset()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold border border-neutral-300 transition">
+            Limpar Campos
+          </button>
+        </div>
+
+      </form>
 
     </div>
   </main>
 
-  <!-- MODAL POPUP: FICHA OFICIAL GERADA / PDF -->
-  <div id="modal-ficha" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
-    <div id="modal-container-card" class="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-6 md:p-8 max-h-[92vh] overflow-y-auto relative shadow-2xl border border-neutral-300">
-
-      <div class="flex justify-between items-center border-b border-neutral-200 pb-3 mb-4">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-800 bg-neutral-200 px-2.5 py-1 rounded-full">Registo Guardado</span>
-          <h3 class="text-base sm:text-lg font-extrabold text-black mt-1">Ficha Oficial de Inscrição</h3>
-        </div>
-        <button onclick="fecharModal()" class="text-neutral-500 hover:text-black font-bold text-2xl px-2">&times;</button>
-      </div>
-
-      <div id="conteudo-modal-ficha" class="pdf-document border border-neutral-300 rounded-2xl">
-      </div>
-
-      <div class="mt-6 flex flex-col sm:flex-row justify-end gap-2.5 border-t border-neutral-200 pt-4">
-        <button onclick="fecharModal()" class="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl border border-neutral-300 transition">
-          Fechar
-        </button>
-        <button id="btn-export-modal-pdf" onclick="" class="w-full sm:w-auto px-6 py-2.5 text-xs font-semibold text-white bg-black hover:bg-neutral-800 rounded-xl transition flex items-center justify-center gap-2">
-          Descarregar / Reimprimir PDF
-        </button>
-      </div>
-
-    </div>
-  </div>
-
   <script>
-    const EPOCA_ATUAL = "2026/2027";
-
-    const USUARIOS_AUTORIZADOS = {
-      "diogosendim": { pass: "FCA2026!Presidente", nome: "Diogo Sendim (Presidente)" },
-      "carlosmartins": { pass: "FCA2026!DirTecnico", nome: "Carlos Martins (Diretor Técnico)" },
-      "hamiltonjunior": { pass: "327514", nome: "Hamilton Junior (Informática)" },
-      "pedropavezzi": { pass: "FCA2026!AdminPavezzi", nome: "Pedro Pavezzi (Informática)" }
-    };
-
     const firebaseConfig = {
-      apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
-      authDomain: "gestaoescaloes.firebaseapp.com",
-      projectId: "gestaoescaloes",
-      storageBucket: "gestaoescaloes.firebasestorage.app",
-      messagingSenderId: "556102181401",
-      appId: "1:556102181401:web:950959d8b0493f9b7c8088",
-      measurementId: "G-CCJPK9595H"
+      apiKey: "AIzaSyAi6xAyqxjunz8LlYV01D6c-Z_iHB1dZdo",
+      authDomain: "fcagestaoescalao.firebaseapp.com",
+      projectId: "fcagestaoescalao",
+      storageBucket: "fcagestaoescalao.firebasestorage.app",
+      messagingSenderId: "100421538069",
+      appId: "1:100421538069:web:f539d8ef32be94adc2d91c",
+      measurementId: "G-6JKS75YKZT"
     };
 
     if (!firebase.apps.length) {
@@ -481,212 +304,101 @@
     }
     const db = firebase.firestore();
 
-    let listaAtletasGeral = [];
-    let atletaIdEditando = null;
-    let registroOriginalEditando = null;
+    let epocaAtual = "2026/2027";
+    let ultimoAtletaSalvo = null;
 
-    function mudarAba(aba) {
-      const secInscricao = document.getElementById('sec-inscricao');
-      const secAdmin = document.getElementById('sec-admin');
-      const btnTabForm = document.getElementById('btn-tab-form');
-
-      if (aba === 'inscricao') {
-        secInscricao.classList.remove('hidden');
-        secAdmin.classList.add('hidden');
-        btnTabForm.classList.add('hidden');
-      } else {
-        secInscricao.classList.add('hidden');
-        secAdmin.classList.remove('hidden');
-        btnTabForm.classList.remove('hidden');
-      }
-    }
-
-    function autenticarAdmin(event) {
-      event.preventDefault();
-      const user = document.getElementById('login-user').value.trim().toLowerCase();
-      const pass = document.getElementById('login-pass').value;
-
-      if (USUARIOS_AUTORIZADOS[user] && USUARIOS_AUTORIZADOS[user].pass === pass) {
-        document.getElementById('admin-login-box').classList.add('hidden');
-        document.getElementById('admin-dashboard').classList.remove('hidden');
-        document.getElementById('user-badge').innerText = USUARIOS_AUTORIZADOS[user].nome;
-        carregarAtletas();
-      } else {
-        alert("Utilizador ou palavra-passe incorretos.");
-      }
-    }
-
-    function logoutAdmin() {
-      document.getElementById('admin-login-box').classList.remove('hidden');
-      document.getElementById('admin-dashboard').classList.add('hidden');
-      document.getElementById('login-pass').value = '';
-    }
-
-    async function salvarAtleta(event) {
-      event.preventDefault();
-      const btn = document.getElementById('btnSalvar');
-      const btnTexto = document.getElementById('btnSalvarTexto');
-      btn.disabled = true;
-      btnTexto.innerText = "A guardar...";
-
-      const escalaoSugerido = document.getElementById('escalaoSugerido').value.trim();
-
-      const dadosBase = {
-        nome: document.getElementById('nome').value.trim(),
-        licenca: document.getElementById('licenca').value.trim(),
-        compromissoEscolar: document.getElementById('compromissoEscolar').value,
-        dataNascimento: document.getElementById('dataNascimento').value,
-        escalaoSugerido: escalaoSugerido,
-        nacionalidade: document.getElementById('nacionalidade').value.trim(),
-        naturalidade: document.getElementById('naturalidade').value.trim(),
-        nomePai: document.getElementById('nomePai').value.trim(),
-        nomeMae: document.getElementById('nomeMae').value.trim(),
-        documentoId: document.getElementById('documentoId').value.trim(),
-        validadeDoc: document.getElementById('validadeDoc').value,
-        nif: document.getElementById('nif').value.trim(),
-        numeroUtente: document.getElementById('numeroUtente').value.trim(),
-        telefone: document.getElementById('telefone').value.trim(),
-        codigoPostal: document.getElementById('codigoPostal').value.trim(),
-        morada: document.getElementById('morada').value.trim(),
-        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
-      };
-
+    async function carregarEpocaInscricao() {
       try {
-        let registroFinal = { ...dadosBase };
-
-        if (atletaIdEditando) {
-          registroFinal = {
-            ...registroOriginalEditando,
-            ...dadosBase,
-            id: atletaIdEditando
-          };
-          await db.collection('atletas').doc(atletaIdEditando).update(dadosBase);
-        } else {
-          const novoRegistro = {
-            ...dadosBase,
-            escalao: "",
-            statusEscalao: "aguardando_escalao",
-            treinadorId: "",
-            treinadorNome: "",
-            epocaAtual: EPOCA_ATUAL,
-            emdStatus: "pendente",
-            emdEpoca: EPOCA_ATUAL,
-            historicoEscalao: [],
-            criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-          };
-          const docRef = await db.collection('atletas').add(novoRegistro);
-          registroFinal = { ...novoRegistro, id: docRef.id };
+        const cfg = await db.collection('config_sistema').doc('epoca').get();
+        if (cfg.exists && cfg.data().epocaAtual) {
+          epocaAtual = cfg.data().epocaAtual;
+          document.getElementById('header-epoca').innerText = epocaAtual;
         }
-
-        abrirFichaModalComDados(registroFinal);
-        limparFormulario();
-        if (!document.getElementById('admin-dashboard').classList.contains('hidden')) {
-          carregarAtletas();
-        }
-      } catch (error) {
-        console.error("Erro no Firebase:", error);
-        alert('Erro ao guardar na base de dados. Tente novamente.');
-      } finally {
-        btn.disabled = false;
-        btnTexto.innerText = "Guardar & Gerar Ficha em PDF";
-      }
+      } catch (e) {}
     }
 
-    function abrirFichaModalComDados(atleta) {
-      const container = document.getElementById('conteudo-modal-ficha');
-      const escalaoExibicao = atleta.escalao
-        ? atleta.escalao
-        : (atleta.escalaoSugerido ? `A aguardar validação (Sug.: ${atleta.escalaoSugerido})` : 'Aguardando Escalão');
-
-      container.innerHTML = `
+    function montarHtmlFicha(dados) {
+      return `
         <div class="pdf-header">
-          <div class="flex items-center gap-3 sm:gap-4">
-            <img src="logo.png" class="w-12 h-12 sm:w-14 sm:h-14 object-contain" alt="FC Académicos">
+          <div class="flex items-center gap-4">
+            <img src="logo.png" class="w-14 h-14 object-contain" alt="FC Académicos">
             <div>
-              <div class="text-[9px] sm:text-[10px] font-bold tracking-widest text-neutral-500 uppercase">FC ACADÉMICOS · ÉPOCA ${atleta.epocaAtual || EPOCA_ATUAL}</div>
-              <h2 class="text-base sm:text-lg font-black text-black uppercase tracking-tight">Ficha de Inscrição de Atleta</h2>
+              <div class="text-[10px] font-bold tracking-widest text-neutral-500 uppercase">FC ACADÉMICOS · ÉPOCA ${dados.epocaAtual || epocaAtual}</div>
+              <h3 class="text-lg font-black text-black uppercase tracking-tight">Ficha de Inscrição de Atleta</h3>
             </div>
           </div>
           <div class="text-left sm:text-right">
-            <span class="text-[9px] sm:text-[10px] font-extrabold text-neutral-500 block uppercase tracking-wider">Escalão</span>
-            <span class="text-xs sm:text-sm font-black text-black uppercase">${escalaoExibicao}</span>
+            <span class="text-[10px] font-extrabold text-neutral-500 block uppercase tracking-wider">Estado</span>
+            <span class="text-xs font-black text-black uppercase">${dados.escalao || 'Aguardando Escalão'}</span>
           </div>
         </div>
 
         <div>
           <div class="pdf-section-title">1. Dados Pessoais do Atleta</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
-            <div class="col-span-1 sm:col-span-2 md:col-span-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div class="sm:col-span-2 md:col-span-3">
               <div class="pdf-field-label">Nome Completo</div>
-              <div class="pdf-field-value text-sm sm:text-base">${atleta.nome || '-'}</div>
-            </div>
-            <div>
-              <div class="pdf-field-label">N.º Inscrição / Licença FPV</div>
-              <div class="pdf-field-value">${atleta.licenca || 'Pendente'}</div>
+              <div class="pdf-field-value text-base">${dados.nome || '-'}</div>
             </div>
             <div>
               <div class="pdf-field-label">Data de Nascimento</div>
-              <div class="pdf-field-value">${atleta.dataNascimento || '-'}</div>
-            </div>
-            <div>
-              <div class="pdf-field-label">Desporto Escolar</div>
-              <div class="pdf-field-value">${atleta.compromissoEscolar || '-'}</div>
+              <div class="pdf-field-value">${dados.dataNascimento || '-'}</div>
             </div>
             <div>
               <div class="pdf-field-label">Nacionalidade</div>
-              <div class="pdf-field-value">${atleta.nacionalidade || '-'}</div>
+              <div class="pdf-field-value">${dados.nacionalidade || '-'}</div>
             </div>
             <div>
               <div class="pdf-field-label">Naturalidade</div>
-              <div class="pdf-field-value">${atleta.naturalidade || '-'}</div>
+              <div class="pdf-field-value">${dados.naturalidade || '-'}</div>
             </div>
             <div>
               <div class="pdf-field-label">Contacto Telefónico</div>
-              <div class="pdf-field-value">${atleta.telefone || '-'}</div>
+              <div class="pdf-field-value">${dados.telefone || '-'}</div>
             </div>
-            <div class="col-span-1 sm:col-span-2 md:col-span-1">
-              <div class="pdf-field-label">Nome do Pai</div>
-              <div class="pdf-field-value">${atleta.nomePai || '-'}</div>
+            <div>
+              <div class="pdf-field-label">N.º Licença FPV</div>
+              <div class="pdf-field-value">${dados.licenca || 'Pendente'}</div>
             </div>
-            <div class="col-span-1 sm:col-span-2 md:col-span-2">
-              <div class="pdf-field-label">Nome da Mãe</div>
-              <div class="pdf-field-value">${atleta.nomeMae || '-'}</div>
+            <div>
+              <div class="pdf-field-label">Encarregado / Emergência</div>
+              <div class="pdf-field-value">${dados.encarregadoEmergencia || '-'}</div>
             </div>
           </div>
 
           <div class="pdf-section-title">2. Documentação & Saúde</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div>
               <div class="pdf-field-label">Doc. Identificação</div>
-              <div class="pdf-field-value">${atleta.documentoId || '-'}</div>
+              <div class="pdf-field-value">${dados.documentoId || '-'}</div>
             </div>
             <div>
               <div class="pdf-field-label">Validade Doc.</div>
-              <div class="pdf-field-value">${atleta.validadeDoc || '-'}</div>
+              <div class="pdf-field-value">${dados.validadeDoc || '-'}</div>
             </div>
             <div>
               <div class="pdf-field-label">NIF</div>
-              <div class="pdf-field-value">${atleta.nif || '-'}</div>
+              <div class="pdf-field-value">${dados.nif || '-'}</div>
             </div>
             <div>
-              <div class="pdf-field-label">N.° Utente de Saúde</div>
-              <div class="pdf-field-value">${atleta.numeroUtente || '-'}</div>
+              <div class="pdf-field-label">N.º Utente de Saúde</div>
+              <div class="pdf-field-value">${dados.numeroUtente || '-'}</div>
             </div>
           </div>
 
           <div class="pdf-section-title">3. Residência & Localização</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <div class="pdf-field-label">Código Postal</div>
-              <div class="pdf-field-value">${atleta.codigoPostal || '-'}</div>
+              <div class="pdf-field-value">${dados.codigoPostal || '-'}</div>
             </div>
-            <div class="col-span-1 sm:col-span-2">
+            <div class="sm:col-span-2">
               <div class="pdf-field-label">Morada Residencial</div>
-              <div class="pdf-field-value">${atleta.morada || '-'}</div>
+              <div class="pdf-field-value">${dados.morada || '-'}</div>
             </div>
           </div>
 
-          <div class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-neutral-300 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-center text-[10px] text-neutral-600">
+          <div class="mt-8 pt-6 border-t border-neutral-300 grid grid-cols-1 sm:grid-cols-2 gap-8 text-center text-[10px] text-neutral-600">
             <div>
               <div class="border-b border-neutral-400 mb-1 h-8"></div>
               <span>Assinatura do Atleta / Encarregado de Educação</span>
@@ -698,184 +410,75 @@
           </div>
         </div>
       `;
+    }
 
-      document.getElementById('btn-export-modal-pdf').onclick = function() {
-        gerarPDFDiv('conteudo-modal-ficha', atleta.nome);
+    async function submeterInscricao(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submeter-atl');
+      btn.disabled = true;
+      btn.innerText = "A submeter...";
+
+      const dados = {
+        nome: document.getElementById('atl-nome').value.trim(),
+        dataNascimento: document.getElementById('atl-nascimento').value,
+        nacionalidade: document.getElementById('atl-nacionalidade').value.trim(),
+        naturalidade: document.getElementById('atl-naturalidade').value.trim(),
+        telefone: document.getElementById('atl-telefone').value.trim(),
+        licenca: document.getElementById('atl-licenca').value.trim(),
+        encarregadoEmergencia: document.getElementById('atl-encarregado').value.trim(),
+        documentoId: document.getElementById('atl-doc').value.trim(),
+        validadeDoc: document.getElementById('atl-validade').value,
+        nif: document.getElementById('atl-nif').value.trim(),
+        numeroUtente: document.getElementById('atl-utente').value.trim(),
+        codigoPostal: document.getElementById('atl-cp').value.trim(),
+        morada: document.getElementById('atl-morada').value.trim(),
+        escalao: '',
+        statusEscalao: 'aguardando_escalao',
+        treinadorId: '',
+        treinadorNome: '',
+        emdStatus: 'pendente',
+        emdEpoca: epocaAtual,
+        epocaAtual: epocaAtual,
+        historicoEscalao: [],
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
       };
 
-      document.getElementById('modal-ficha').classList.remove('hidden');
-    }
-
-    function abrirFichaModal(id) {
-      const atleta = listaAtletasGeral.find(a => a.id === id);
-      if (atleta) abrirFichaModalComDados(atleta);
-    }
-
-    function fecharModal() {
-      document.getElementById('modal-ficha').classList.add('hidden');
-    }
-
-    function editarAtleta(id) {
-      const atleta = listaAtletasGeral.find(a => a.id === id);
-      if (!atleta) return;
-
-      atletaIdEditando = id;
-      registroOriginalEditando = atleta;
-
-      document.getElementById('nome').value = atleta.nome || '';
-      document.getElementById('licenca').value = atleta.licenca || '';
-      document.getElementById('compromissoEscolar').value = atleta.compromissoEscolar || '';
-      document.getElementById('dataNascimento').value = atleta.dataNascimento || '';
-      document.getElementById('escalaoSugerido').value = atleta.escalaoSugerido || atleta.escalao || '';
-      document.getElementById('nacionalidade').value = atleta.nacionalidade || 'Portuguesa';
-      document.getElementById('naturalidade').value = atleta.naturalidade || '';
-      document.getElementById('nomePai').value = atleta.nomePai || '';
-      document.getElementById('nomeMae').value = atleta.nomeMae || '';
-      document.getElementById('documentoId').value = atleta.documentoId || '';
-      document.getElementById('validadeDoc').value = atleta.validadeDoc || '';
-      document.getElementById('nif').value = atleta.nif || '';
-      document.getElementById('numeroUtente').value = atleta.numeroUtente || '';
-      document.getElementById('telefone').value = atleta.telefone || '';
-      document.getElementById('codigoPostal').value = atleta.codigoPostal || '';
-      document.getElementById('morada').value = atleta.morada || '';
-
-      document.getElementById('banner-edicao').classList.remove('hidden');
-      document.getElementById('nome-atleta-editando').innerText = atleta.nome || '';
-      document.getElementById('btnSalvarTexto').innerText = 'Atualizar Ficha de Atleta';
-
-      mudarAba('inscricao');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function cancelarEdicao() {
-      limparFormulario();
-    }
-
-    async function carregarAtletas() {
-      const tbody = document.getElementById('tabela-atletas-body');
-      tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-500">A carregar registos...</td></tr>';
-
       try {
-        const snapshot = await db.collection('atletas').orderBy('criadoEm', 'desc').get();
-        listaAtletasGeral = [];
-
-        snapshot.forEach(doc => {
-          listaAtletasGeral.push({ id: doc.id, ...doc.data() });
-        });
-
-        renderizarTabela(listaAtletasGeral);
-      } catch (error) {
-        console.error("Erro Firestore:", error);
-        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-800">Erro ao carregar do Firestore.</td></tr>';
+        await db.collection('atletas').add(dados);
+        ultimoAtletaSalvo = dados;
+        document.getElementById('preview-ficha-pdf').innerHTML = montarHtmlFicha(dados);
+        document.getElementById('form-inscricao').classList.add('hidden');
+        document.getElementById('area-confirmacao').classList.remove('hidden');
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao guardar inscrição na base de dados.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submeter Inscrição";
       }
     }
 
-    function renderizarTabela(dados) {
-      const tbody = document.getElementById('tabela-atletas-body');
-      document.getElementById('total-registos').innerText = `Total de registos: ${dados.length}`;
-      tbody.innerHTML = '';
-
-      if (dados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-500">Nenhum registo encontrado.</td></tr>';
-        return;
-      }
-
-      dados.forEach(item => {
-        const escalaoBadge = item.escalao
-          ? `<span class="font-semibold text-black">${item.escalao}</span>`
-          : `<span class="text-neutral-700 bg-neutral-200 text-[11px] font-semibold px-2 py-0.5 rounded-full">Aguardando Escalão</span>`;
-
-        const emdBadge = item.emdStatus === 'em_dia'
-          ? `<span class="text-white bg-neutral-800 text-[11px] font-semibold px-2 py-0.5 rounded-full">EMD OK</span>`
-          : `<span class="text-neutral-800 bg-neutral-200 border border-neutral-400 text-[11px] font-semibold px-2 py-0.5 rounded-full">EMD Pendente</span>`;
-
-        const tr = document.createElement('tr');
-        tr.className = "hover:bg-neutral-50 border-b border-neutral-200";
-        tr.innerHTML = `
-          <td class="p-3 font-semibold text-black whitespace-nowrap">${item.nome || '-'}</td>
-          <td class="p-3 whitespace-nowrap">${escalaoBadge}</td>
-          <td class="p-3 whitespace-nowrap">${item.licenca || 'Pendente'}</td>
-          <td class="p-3 whitespace-nowrap">${item.dataNascimento || '-'}</td>
-          <td class="p-3 whitespace-nowrap">${emdBadge}</td>
-          <td class="p-3 whitespace-nowrap">${item.telefone || '-'}</td>
-          <td class="p-3 no-print text-center flex justify-center gap-3 whitespace-nowrap">
-            <button onclick="editarAtleta('${item.id}')" class="text-neutral-700 hover:text-black font-bold text-xs underline" title="Editar Ficha">Editar</button>
-            <button onclick="abrirFichaModal('${item.id}')" class="text-black hover:underline font-bold text-xs" title="Ver e Reimprimir PDF">PDF</button>
-            <button onclick="eliminarAtleta('${item.id}')" class="text-neutral-600 hover:text-black font-bold text-xs underline" title="Eliminar">Excluir</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function filtrarTabela() {
-      const termo = document.getElementById('filtro-pesquisa').value.toLowerCase();
-      const escalaoSelec = document.getElementById('filtro-escalao').value;
-
-      const filtrados = listaAtletasGeral.filter(item => {
-        const combinaBusca =
-          (item.nome && item.nome.toLowerCase().includes(termo)) ||
-          (item.nif && item.nif.includes(termo)) ||
-          (item.licenca && item.licenca.toLowerCase().includes(termo));
-
-        let combinaEscalao = true;
-        if (escalaoSelec === "__AGUARDANDO__") {
-          combinaEscalao = !item.escalao;
-        } else if (escalaoSelec !== "") {
-          combinaEscalao = item.escalao === escalaoSelec;
-        }
-
-        return combinaBusca && combinaEscalao;
-      });
-
-      renderizarTabela(filtrados);
-    }
-
-    async function eliminarAtleta(id) {
-      if (confirm("Confirma a eliminação permanente do registo?")) {
-        try {
-          await db.collection('atletas').doc(id).delete();
-          carregarAtletas();
-        } catch (err) {
-          alert("Erro ao eliminar.");
-        }
-      }
-    }
-
-    function limparFormulario() {
-      document.getElementById('athleteForm').reset();
-      document.getElementById('nacionalidade').value = "Portuguesa";
-      atletaIdEditando = null;
-      registroOriginalEditando = null;
-      document.getElementById('banner-edicao').classList.add('hidden');
-      document.getElementById('btnSalvarTexto').innerText = "Guardar & Gerar Ficha em PDF";
-    }
-
-    function gerarPDFDiv(elementId, nomeAtleta) {
-      const element = document.getElementById(elementId);
-      const containerCard = document.getElementById('modal-container-card');
-      const nomeFinal = nomeAtleta || 'Atleta';
-
-      if (containerCard) {
-        containerCard.style.maxHeight = 'none';
-        containerCard.style.overflow = 'visible';
-      }
-
-      const opt = {
+    function descarregarPdfAtual() {
+      const el = document.getElementById('preview-ficha-pdf');
+      const nome = (ultimoAtletaSalvo?.nome || 'Atleta').replace(/\s+/g, '_');
+      html2pdf().set({
         margin: [6, 6, 6, 6],
-        filename: `Ficha_Inscricao_${nomeFinal.replace(/\s+/g, '_')}.pdf`,
+        filename: `Ficha_Inscricao_${nome}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      html2pdf().set(opt).from(element).save().then(() => {
-        if (containerCard) {
-          containerCard.style.maxHeight = '92vh';
-          containerCard.style.overflowY = 'auto';
-        }
-      });
+      }).from(el).save();
     }
+
+    function novaInscricao() {
+      ultimoAtletaSalvo = null;
+      document.getElementById('form-inscricao').reset();
+      document.getElementById('area-confirmacao').classList.add('hidden');
+      document.getElementById('form-inscricao').classList.remove('hidden');
+    }
+
+    carregarEpocaInscricao();
   </script>
 </body>
 </html>
