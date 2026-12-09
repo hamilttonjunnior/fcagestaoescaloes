@@ -4,32 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- TÍTULO E METADADOS PRINCIPAIS -->
   <title>FC Académicos · Cadastro de Treinadores</title>
   <meta name="title" content="FC Académicos · Cadastro de Treinadores">
   <meta name="description" content="Registo e consulta de treinadores do FC Académicos para a época 2026/2027.">
 
-  <!-- FAVICON PARA NAVEGADORES -->
   <link rel="icon" type="image/png" href="logo.png">
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SDK do Firebase (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
     body {
-      background-color: #0f172a;
-      color: #334155;
+      background-color: #111111;
+      color: #171717;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     }
 
     .label-title {
-      font-size: 0.725rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      color: #475569;
-      letter-spacing: 0.04em;
+      color: #404040;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       margin-bottom: 0.4rem;
       display: block;
@@ -37,41 +33,41 @@
 
     .form-input-clean {
       width: 100%;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #d4d4d4;
       border-radius: 0.5rem;
       padding: 0.65rem 0.85rem;
       font-size: 0.875rem;
-      color: #0f172a;
-      background-color: #f8fafc;
+      color: #000000;
+      background-color: #fafafa;
       outline: none;
-      transition: all 0.2s ease-in-out;
+      transition: all 0.15s ease-in-out;
     }
 
     .form-input-clean:focus {
       background-color: #ffffff;
-      border-color: #0284c7;
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
     }
 
     .section-header {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #0f172a;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #000000;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       padding-bottom: 0.5rem;
-      border-bottom: 2px solid #e2e8f0;
+      border-bottom: 2px solid #171717;
       margin-bottom: 1.25rem;
     }
 
     .sub-text {
       font-size: 0.725rem;
-      color: #64748b;
+      color: #525252;
       margin-top: 0.35rem;
-      line-height: 1.25;
+      line-height: 1.3;
     }
 
     .escalao-chip {
@@ -80,57 +76,58 @@
       gap: 0.45rem;
       padding: 0.45rem 0.75rem;
       border-radius: 0.65rem;
-      border: 1px solid #cbd5e1;
-      background-color: #f8fafc;
+      border: 1px solid #d4d4d4;
+      background-color: #fafafa;
       font-size: 0.8rem;
       font-weight: 600;
-      color: #334155;
+      color: #262626;
       cursor: pointer;
       transition: all 0.15s ease-in-out;
       user-select: none;
     }
 
     .escalao-chip:hover {
-      border-color: #0284c7;
-      background-color: #f0f9ff;
+      border-color: #000000;
+      background-color: #f5f5f5;
     }
 
     .escalao-chip input:checked + span {
-      color: #0369a1;
-      font-weight: 700;
+      color: #000000;
+      font-weight: 800;
     }
 
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; color: black !important; padding: 0 !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
       .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-900">
+<body class="min-h-screen flex flex-col bg-[#111111]">
 
-  <!-- CABEÇALHO ESCURO -->
-  <header class="bg-[#0b0f19] text-white py-6 md:py-8 px-4 sm:px-6 md:px-12 border-b border-slate-800/80 no-print">
+  <!-- CABEÇALHO PRETO / GRAFITE -->
+  <header class="bg-black text-white py-6 md:py-8 px-4 sm:px-6 md:px-12 border-b border-neutral-800 no-print">
     <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
 
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 w-full md:w-auto">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-2xl p-2 flex items-center justify-center shadow-lg shrink-0">
-          <img id="club-logo" src="logo.png" alt="FC Académicos" class="max-h-full max-w-full object-contain">
+        <!-- ESPAÇO PARA LOGO DO CLUBE -->
+        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
         </div>
         <div>
-          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-sky-400 uppercase">FC ACADÉMICOS · ÉPOCA 2026 / 2027</div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">FC ACADÉMICOS · ÉPOCA 2026 / 2027</div>
           <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">Cadastro de Treinadores</h1>
-          <p class="text-xs text-slate-400 mt-1 max-w-2xl">
-            Registo da equipa técnica, número de inscrição FPV e designação de escalões para consulta e gestão do clube.
+          <p class="text-xs text-neutral-400 mt-1 max-w-2xl">
+            Registo da equipa técnica, número de inscrição FPV e designação de escalões para gestão e consulta.
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-3 w-full md:w-auto justify-end">
-        <button onclick="mudarAba('cadastro')" id="btn-tab-cadastro" class="hidden px-4 py-2 rounded-lg border border-slate-700 bg-slate-800 text-xs font-semibold text-white hover:bg-slate-700 transition">
+      <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
+        <button onclick="mudarAba('cadastro')" id="btn-tab-cadastro" class="hidden px-4 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
           Ficha de Cadastro
         </button>
-        <button onclick="mudarAba('lista')" id="btn-tab-lista" class="px-4 py-2 rounded-lg border border-slate-700 bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800 transition">
+        <button onclick="mudarAba('lista')" id="btn-tab-lista" class="px-4 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
           Treinadores Registados
         </button>
       </div>
@@ -139,33 +136,28 @@
   </header>
 
   <!-- CONTEÚDO PRINCIPAL -->
-  <main class="flex-1 py-6 sm:py-10 px-3 sm:px-6 bg-slate-100 text-slate-800">
+  <main class="flex-1 py-6 sm:py-10 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
     <div class="max-w-5xl mx-auto">
 
-      <!-- ========================================== -->
-      <!-- SECÇÃO 1: FORMULÁRIO DE TREINADORES        -->
-      <!-- ========================================== -->
+      <!-- SECÇÃO 1: FORMULÁRIO DE TREINADORES -->
       <section id="sec-cadastro" class="block">
-        <div class="print-card bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/90 p-4 sm:p-8 md:p-12 max-w-5xl mx-auto">
+        <div class="print-card bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-neutral-200 p-4 sm:p-8 md:p-12 max-w-5xl mx-auto">
 
-          <!-- BANNER DE AVISO DE EDIÇÃO -->
-          <div id="banner-edicao" class="hidden mb-6 sm:mb-8 p-4 bg-amber-50 border border-amber-300 rounded-2xl flex flex-col sm:flex-row gap-2 sm:gap-0 justify-between items-start sm:items-center text-xs text-amber-900 shadow-sm">
-            <span class="font-medium">⚠️ A editar o registo do treinador: <strong id="nome-treinador-editando"></strong></span>
-            <button type="button" onclick="cancelarEdicao()" class="text-amber-900 underline hover:no-underline font-bold">Cancelar Edição</button>
+          <div id="banner-edicao" class="hidden mb-6 sm:mb-8 p-4 bg-neutral-100 border border-neutral-400 rounded-2xl flex flex-col sm:flex-row gap-2 sm:gap-0 justify-between items-start sm:items-center text-xs text-neutral-900">
+            <span class="font-medium">A editar o registo do treinador: <strong id="nome-treinador-editando"></strong></span>
+            <button type="button" onclick="cancelarEdicao()" class="text-black underline hover:no-underline font-bold">Cancelar Edição</button>
           </div>
 
-          <!-- MENSAGEM DE CONFIRMAÇÃO -->
-          <div id="alerta-sucesso" class="hidden mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-900 flex items-center justify-between gap-3">
-            <span id="texto-sucesso" class="font-semibold">✅ Registo guardado com sucesso na base de dados.</span>
-            <button type="button" onclick="document.getElementById('alerta-sucesso').classList.add('hidden')" class="text-emerald-700 font-bold">&times;</button>
+          <div id="alerta-sucesso" class="hidden mb-6 p-4 bg-neutral-100 border border-neutral-400 rounded-2xl text-xs text-neutral-900 flex items-center justify-between gap-3">
+            <span id="texto-sucesso" class="font-semibold">Registo guardado com sucesso na base de dados.</span>
+            <button type="button" onclick="document.getElementById('alerta-sucesso').classList.add('hidden')" class="text-black font-bold text-base">&times;</button>
           </div>
 
           <form id="coachForm" onsubmit="salvarTreinador(event)" class="space-y-6 sm:space-y-8">
 
-            <!-- DADOS DO TREINADOR -->
             <div>
               <div class="section-header">
-                <span> whistle</span> Dados do Treinador & FPV
+                <span>01</span> Dados do Treinador & FPV
               </div>
 
               <div class="space-y-4 sm:space-y-6">
@@ -177,7 +169,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                   <div>
                     <label class="label-title">N.º DE INSCRIÇÃO NA FPV</label>
-                    <input type="text" id="numeroFpv" placeholder="Ex.: FPV-98765 ou 98765" class="form-input-clean">
+                    <input type="text" id="numeroFpv" placeholder="Ex.: 98765" class="form-input-clean">
                     <p class="sub-text">Se ainda não tiver ou estiver em atualização, pode preencher depois.</p>
                   </div>
 
@@ -187,7 +179,7 @@
                   </div>
 
                   <div>
-                    <label class="label-title">GRAU / FUNÇÃO NA ÉPOCA</label>
+                    <label class="label-title">FUNÇÃO NA ÉPOCA</label>
                     <select id="funcaoEpoca" class="form-input-clean">
                       <option value="Treinador Principal">Treinador Principal</option>
                       <option value="Treinador Adjunto">Treinador Adjunto</option>
@@ -199,25 +191,22 @@
               </div>
             </div>
 
-            <!-- DESIGNAÇÃO DE ESCALÕES -->
             <div>
               <div class="section-header">
-                <span>🏐</span> Designação de Escalões
+                <span>02</span> Designação de Escalões
               </div>
 
               <p class="sub-text mb-4">
-                Selecione um ou mais escalões designados para este treinador. Caso fique em branco, o registo entra como <strong>A aguardar designação</strong> para o coordenador definir no painel de gestão.
+                Selecione um ou mais escalões designados. Se ficar em branco, entra como <strong>A aguardar designação</strong> para o coordenador definir na gestão.
               </p>
 
               <div id="container-escaloes" class="flex flex-wrap gap-2.5">
-                <!-- Preenchido via JS -->
               </div>
             </div>
 
-            <!-- OBSERVAÇÕES -->
             <div>
               <div class="section-header">
-                <span>📝</span> Observações Internas
+                <span>03</span> Observações Internas
               </div>
 
               <div>
@@ -226,14 +215,13 @@
               </div>
             </div>
 
-            <!-- BOTÕES DE AÇÃO -->
-            <div class="no-print pt-6 sm:pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <button type="submit" id="btnSalvar" class="w-full sm:w-auto bg-slate-900 hover:bg-black text-white font-semibold text-xs px-6 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 002-2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+            <div class="no-print pt-6 sm:pt-8 border-t border-neutral-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button type="submit" id="btnSalvar" class="w-full sm:w-auto bg-black hover:bg-neutral-800 text-white font-semibold text-xs px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                 <span id="btnSalvarTexto">Guardar Treinador</span>
               </button>
 
-              <button type="button" onclick="limparFormulario()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs px-5 py-3.5 rounded-xl flex items-center justify-center gap-1.5 transition sm:ml-auto">
+              <button type="button" onclick="limparFormulario()" class="w-full sm:w-auto bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-semibold text-xs px-5 py-3.5 rounded-xl border border-neutral-300 flex items-center justify-center gap-1.5 transition sm:ml-auto">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                 Limpar
               </button>
@@ -244,29 +232,26 @@
         </div>
       </section>
 
-      <!-- ========================================== -->
-      <!-- SECÇÃO 2: LISTA DE TREINADORES             -->
-      <!-- ========================================== -->
+      <!-- SECÇÃO 2: LISTA DE TREINADORES -->
       <section id="sec-lista" class="hidden">
-        <div class="print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200">
+        <div class="print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl shadow-sm border border-neutral-200">
 
-          <div class="no-print border-b border-slate-100 pb-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div class="no-print border-b border-neutral-200 pb-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <span class="bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Base de Dados · Treinadores</span>
-              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Treinadores & Escalões Designados</h2>
+              <span class="bg-neutral-200 text-neutral-900 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Base de Dados · Treinadores</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-black mt-2">Treinadores & Escalões Designados</h2>
             </div>
             <div class="flex flex-wrap gap-2 w-full md:w-auto">
-              <button onclick="mudarAba('cadastro')" class="bg-slate-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition flex items-center justify-center gap-1.5 flex-1 md:flex-none">
+              <button onclick="mudarAba('cadastro')" class="bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition flex items-center justify-center gap-1.5 flex-1 md:flex-none">
                 + Novo Treinador
               </button>
-              <button onclick="window.print()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-lg border border-slate-200 transition flex items-center justify-center gap-1.5">
-                🖨️ Imprimir
+              <button onclick="window.print()" class="bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold px-4 py-2.5 rounded-lg border border-neutral-300 transition flex items-center justify-center gap-1.5">
+                Imprimir
               </button>
             </div>
           </div>
 
-          <!-- Filtros -->
-          <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
             <div>
               <label class="label-title">PESQUISAR NOME / N.º FPV</label>
               <input type="text" id="filtro-pesquisa" onkeyup="filtrarTabela()" placeholder="Digite para procurar..." class="form-input-clean">
@@ -279,16 +264,15 @@
               </select>
             </div>
             <div class="flex items-end">
-              <span id="total-registos" class="text-xs text-slate-500 font-semibold mb-2">Total de treinadores: 0</span>
+              <span id="total-registos" class="text-xs text-neutral-600 font-semibold mb-2">Total de treinadores: 0</span>
             </div>
           </div>
 
-          <!-- Tabela -->
           <div class="overflow-x-auto -mx-4 sm:mx-0">
             <div class="inline-block min-w-full align-middle px-4 sm:px-0">
               <table class="min-w-full text-left border-collapse text-xs md:text-sm">
                 <thead>
-                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold uppercase text-[11px]">
+                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
                     <th class="p-3 whitespace-nowrap">Nome do Treinador</th>
                     <th class="p-3 whitespace-nowrap">N.º FPV</th>
                     <th class="p-3 whitespace-nowrap">Escalão(ões) Designado(s)</th>
@@ -297,7 +281,7 @@
                     <th class="p-3 no-print text-center whitespace-nowrap">Ações</th>
                   </tr>
                 </thead>
-                <tbody id="tabela-treinadores-body" class="divide-y divide-slate-200 text-slate-800">
+                <tbody id="tabela-treinadores-body" class="divide-y divide-neutral-200 text-neutral-900">
                 </tbody>
               </table>
             </div>
@@ -312,7 +296,6 @@
   <script>
     const EPOCA_ATUAL = "2026/2027";
 
-    // Lista de escalões alinhada com o mapa de treinos do clube
     const ESCALOES_CLUBE = [
       "Minis A",
       "Minis B",
@@ -332,7 +315,6 @@
       "Veteranos (+35 / +45 / Social)"
     ];
 
-    // CHAVES DO NOVO FIREBASE (gestaoescaloes)[cite: 2]
     const firebaseConfig = {
       apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
       authDomain: "gestaoescaloes.firebaseapp.com",
@@ -351,14 +333,13 @@
     let listaTreinadoresGeral = [];
     let treinadorIdEditando = null;
 
-    // Inicializar checkboxes e filtro de escalões
     function inicializarEscaloes() {
       const container = document.getElementById('container-escaloes');
       const selectFiltro = document.getElementById('filtro-escalao');
 
       container.innerHTML = ESCALOES_CLUBE.map((esc, idx) => `
         <label class="escalao-chip" for="esc-${idx}">
-          <input type="checkbox" id="esc-${idx}" value="${esc}" class="accent-sky-600 rounded">
+          <input type="checkbox" id="esc-${idx}" value="${esc}" class="accent-black rounded">
           <span>${esc}</span>
         </label>
       `).join('');
@@ -383,7 +364,6 @@
       });
     }
 
-    // Navegação entre abas
     function mudarAba(aba) {
       const secCadastro = document.getElementById('sec-cadastro');
       const secLista = document.getElementById('sec-lista');
@@ -404,7 +384,6 @@
       }
     }
 
-    // Salvar ou atualizar treinador no Firestore
     async function salvarTreinador(event) {
       event.preventDefault();
       const btn = document.getElementById('btnSalvar');
@@ -429,11 +408,11 @@
       try {
         if (treinadorIdEditando) {
           await db.collection('treinadores').doc(treinadorIdEditando).update(dadosTreinador);
-          document.getElementById('texto-sucesso').innerText = `✅ Dados de "${dadosTreinador.nome}" atualizados com sucesso.`;
+          document.getElementById('texto-sucesso').innerText = `Dados de "${dadosTreinador.nome}" atualizados com sucesso.`;
         } else {
           dadosTreinador.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
           await db.collection('treinadores').add(dadosTreinador);
-          document.getElementById('texto-sucesso').innerText = `✅ Treinador "${dadosTreinador.nome}" registado na época ${EPOCA_ATUAL}.`;
+          document.getElementById('texto-sucesso').innerText = `Treinador "${dadosTreinador.nome}" registado na época ${EPOCA_ATUAL}.`;
         }
 
         limparFormulario();
@@ -441,17 +420,16 @@
         carregarTreinadores();
       } catch (error) {
         console.error("Erro ao guardar treinador:", error);
-        alert("Erro ao guardar na base de dados. Verifique a ligação ou as regras do Firestore.");
+        alert("Erro ao guardar na base de dados.");
       } finally {
         btn.disabled = false;
         btnTexto.innerText = treinadorIdEditando ? "Atualizar Treinador" : "Guardar Treinador";
       }
     }
 
-    // Carregar treinadores
     async function carregarTreinadores() {
       const tbody = document.getElementById('tabela-treinadores-body');
-      tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">A carregar treinadores...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-neutral-500">A carregar treinadores...</td></tr>';
 
       try {
         const snapshot = await db.collection('treinadores').orderBy('nome', 'asc').get();
@@ -462,7 +440,7 @@
         renderizarTabela(listaTreinadoresGeral);
       } catch (error) {
         console.error("Erro ao carregar treinadores:", error);
-        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-red-500">Erro ao carregar dados do Firestore.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-neutral-800">Erro ao carregar dados do Firestore.</td></tr>';
       }
     }
 
@@ -472,7 +450,7 @@
       tbody.innerHTML = '';
 
       if (dados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">Nenhum treinador encontrado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-neutral-500">Nenhum treinador encontrado.</td></tr>';
         return;
       }
 
@@ -482,21 +460,21 @@
           : (t.escalaoPrincipal ? [t.escalaoPrincipal] : []);
 
         const escaloesHtml = escaloes.length > 0
-          ? escaloes.map(esc => `<span class="inline-block bg-slate-100 border border-slate-200 text-slate-800 text-[11px] font-semibold px-2 py-0.5 rounded-md mr-1 mb-1">${esc}</span>`).join('')
-          : `<span class="inline-block bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold px-2 py-0.5 rounded-full">A aguardar designação</span>`;
+          ? escaloes.map(esc => `<span class="inline-block bg-neutral-200 text-neutral-900 text-[11px] font-semibold px-2 py-0.5 rounded-md mr-1 mb-1">${esc}</span>`).join('')
+          : `<span class="inline-block bg-neutral-100 border border-neutral-400 text-neutral-800 text-[11px] font-semibold px-2 py-0.5 rounded-full">A aguardar designação</span>`;
 
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-50 border-b border-slate-100";
+        tr.className = "hover:bg-neutral-50 border-b border-neutral-200";
         tr.innerHTML = `
-          <td class="p-3 font-semibold text-slate-900 whitespace-nowrap">${t.nome || '-'}</td>
-          <td class="p-3 whitespace-nowrap">${t.numeroFpv || '<span class="text-slate-400 italic">Pendente</span>'}</td>
+          <td class="p-3 font-semibold text-black whitespace-nowrap">${t.nome || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${t.numeroFpv || '<span class="text-neutral-400 italic">Pendente</span>'}</td>
           <td class="p-3 min-w-[220px]">${escaloesHtml}</td>
           <td class="p-3 whitespace-nowrap">${t.funcaoEpoca || '-'}</td>
           <td class="p-3 whitespace-nowrap">${t.telefone || '-'}</td>
           <td class="p-3 no-print text-center whitespace-nowrap">
             <div class="flex justify-center gap-3">
-              <button onclick="editarTreinador('${t.id}')" class="text-amber-600 hover:text-amber-800 font-bold" title="Editar">✏️</button>
-              <button onclick="eliminarTreinador('${t.id}', '${(t.nome || '').replace(/'/g, "\\'")}')" class="text-red-600 hover:text-red-800 font-bold" title="Eliminar">🗑️</button>
+              <button onclick="editarTreinador('${t.id}')" class="text-neutral-800 hover:text-black font-bold text-xs underline" title="Editar">Editar</button>
+              <button onclick="eliminarTreinador('${t.id}', '${(t.nome || '').replace(/'/g, "\\'")}')" class="text-neutral-600 hover:text-black font-bold text-xs underline" title="Eliminar">Excluir</button>
             </div>
           </td>
         `;
@@ -577,7 +555,6 @@
       document.getElementById('btnSalvarTexto').innerText = "Guardar Treinador";
     }
 
-    // Arranque inicial
     inicializarEscaloes();
     carregarTreinadores();
   </script>
