@@ -428,7 +428,7 @@
               <div>
                 <h2 class="text-lg sm:text-xl font-extrabold text-black">Gestão de Escalões</h2>
                 <p class="text-xs text-neutral-500 mt-0.5">
-                  Para alterar o polo ou nome de um escalão existente, clique em <strong>Editar</strong> na linha correspondente.
+                  Pode ter o mesmo escalão em polos diferentes (ex.: <strong>Minis A</strong> em Gonçalo Nunes e <strong>Minis A</strong> em Manhente). A duplicata só ocorre no mesmo nome + mesmo polo.
                 </p>
               </div>
               <button type="button" onclick="limparDuplicatasEscaloes()" class="px-3.5 py-2 rounded-lg border border-neutral-300 bg-neutral-100 hover:bg-neutral-200 text-xs font-bold text-black transition">
@@ -439,7 +439,7 @@
             <form onsubmit="salvarEscalao(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
               <div class="sm:col-span-2">
                 <label class="label-title" id="label-form-escalao">NOVO ESCALÃO</label>
-                <input type="text" id="input-nome-escalao" required placeholder="Ex.: Minis B ou Juvenis B Fem." class="form-input-clean">
+                <input type="text" id="input-nome-escalao" required placeholder="Ex.: Minis A ou Juvenis B Fem." class="form-input-clean">
               </div>
               <div>
                 <label class="label-title">POLO DE REFERÊNCIA</label>
@@ -697,6 +697,36 @@
       return normalizarTexto(str).toLowerCase();
     }
 
+    function chaveEscalaoPolo(nome, polo) {
+      return `${chaveComparacao(nome)}||${chaveComparacao(polo)}`;
+    }
+
+    function estiloLinhaPorPolo(polo) {
+      const idx = polos.findIndex(p => chaveComparacao(p.nome) === chaveComparacao(polo));
+      if (idx === 0) {
+        return {
+          rowClass: "bg-white hover:bg-neutral-50 border-l-4 border-l-black",
+          badgeClass: "bg-black text-white"
+        };
+      }
+      if (idx === 1) {
+        return {
+          rowClass: "bg-neutral-100/90 hover:bg-neutral-200/60 border-l-4 border-l-neutral-500",
+          badgeClass: "bg-neutral-300 text-black border border-neutral-400"
+        };
+      }
+      if (idx >= 2) {
+        return {
+          rowClass: "bg-neutral-200/60 hover:bg-neutral-200 border-l-4 border-l-neutral-400",
+          badgeClass: "bg-white text-black border border-neutral-500"
+        };
+      }
+      return {
+        rowClass: "bg-white hover:bg-neutral-50 border-l-4 border-l-neutral-200",
+        badgeClass: "bg-neutral-200 text-neutral-800"
+      };
+    }
+
     function autenticarCoord(e) {
       e.preventDefault();
       const user = document.getElementById('login-user').value.trim().toLowerCase();
@@ -826,14 +856,14 @@
       filtroAtl.innerHTML = `
         <option value="">Todos</option>
         <option value="__AGUARDANDO__">Aguardando Escalão</option>
-        ${escaloes.map(e => `<option value="${e.nome}">${e.nome} (${obterPoloEscalao(e.nome)})</option>`).join('')}
+        ${escaloes.map(e => `<option value="${e.nome}">${e.nome} (${normalizarTexto(e.polo) || 'Sem polo'})</option>`).join('')}
       `;
       filtroAtl.value = valorFiltroAtual;
 
       const selectAlocar = document.getElementById('select-alocar-escalao');
       selectAlocar.innerHTML = `
         <option value="">Aguardando Escalão</option>
-        ${escaloes.map(e => `<option value="${e.nome}">${e.nome} · ${obterPoloEscalao(e.nome)}</option>`).join('')}
+        ${escaloes.map(e => `<option value="${e.nome}">${e.nome} · ${normalizarTexto(e.polo) || 'Sem polo'}</option>`).join('')}
       `;
 
       const selectTrein = document.getElementById('select-alocar-treinador');
@@ -893,8 +923,9 @@
 
       filtrados.forEach(a => {
         const polo = obterPoloEscalao(a.escalao);
+        const estilo = estiloLinhaPorPolo(polo);
         const escHtml = a.escalao
-          ? `<span class="font-bold text-black">${a.escalao}</span> <span class="text-[11px] bg-neutral-200 text-neutral-800 font-semibold px-2 py-0.5 rounded ml-1">${polo}</span>`
+          ? `<span class="font-bold text-black">${a.escalao}</span> <span class="text-[11px] font-bold px-2 py-0.5 rounded ml-1 ${estilo.badgeClass}">${polo}</span>`
           : `<span class="bg-neutral-200 text-neutral-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Aguardando Escalão</span>`;
 
         const treinHtml = a.treinadorNome || '<span class="text-neutral-400 italic">A definir</span>';
@@ -905,7 +936,7 @@
           : `<button onclick="alternarEmdRapido('${a.id}', 'em_dia')" class="bg-neutral-200 hover:bg-neutral-300 border border-neutral-400 text-neutral-900 text-[11px] font-bold px-2.5 py-1 rounded-full" title="Clique para marcar regularizado">Pendente</button>`;
 
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-neutral-50";
+        tr.className = estilo.rowClass;
         tr.innerHTML = `
           <td class="p-3 font-semibold text-black whitespace-nowrap">${a.nome || '-'}</td>
           <td class="p-3 whitespace-nowrap">${a.dataNascimento || '-'}${calcularIdade(a.dataNascimento)}</td>
@@ -1028,7 +1059,11 @@
           : (t.escalaoPrincipal ? [t.escalaoPrincipal] : []);
 
         const escBadges = listaEsc.length > 0
-          ? listaEsc.map(esc => `<span class="inline-block bg-neutral-200 text-black text-[11px] font-semibold px-2 py-0.5 rounded mr-1 mb-1">${esc} (${obterPoloEscalao(esc)})</span>`).join('')
+          ? listaEsc.map(esc => {
+              const polo = obterPoloEscalao(esc);
+              const estilo = estiloLinhaPorPolo(polo);
+              return `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded mr-1 mb-1 ${estilo.badgeClass}">${esc} (${polo})</span>`;
+            }).join('')
           : `<span class="text-neutral-400 italic text-xs">Sem escalão designado</span>`;
 
         const tr = document.createElement('tr');
@@ -1061,7 +1096,7 @@
       container.innerHTML = escaloes.map(esc => `
         <label class="inline-flex items-center gap-1.5 bg-white border border-neutral-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
           <input type="checkbox" value="${esc.nome}" ${atuais.has(esc.nome) ? 'checked' : ''} class="accent-black">
-          <span>${esc.nome} <span class="text-[10px] text-neutral-500">(${obterPoloEscalao(esc.nome)})</span></span>
+          <span>${esc.nome} <span class="text-[10px] text-neutral-500">(${normalizarTexto(esc.polo) || 'Sem polo'})</span></span>
         </label>
       `).join('');
 
@@ -1141,9 +1176,10 @@
 
       pendentesTotal.forEach(a => {
         const polo = obterPoloEscalao(a.escalao);
+        const estilo = estiloLinhaPorPolo(polo);
         const escTexto = a.escalao ? `${a.escalao} (${polo})` : '<span class="italic text-neutral-500">Aguardando Escalão</span>';
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-neutral-50";
+        tr.className = estilo.rowClass;
         tr.innerHTML = `
           <td class="p-3 font-semibold text-black whitespace-nowrap">${a.nome || '-'}</td>
           <td class="p-3 whitespace-nowrap">${escTexto}</td>
@@ -1223,10 +1259,13 @@
 
       polos.forEach(polo => {
         const qtdEsc = escaloes.filter(e => chaveComparacao(e.polo) === chaveComparacao(polo.nome)).length;
+        const estilo = estiloLinhaPorPolo(polo.nome);
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-neutral-50";
+        tr.className = estilo.rowClass;
         tr.innerHTML = `
-          <td class="p-3 font-semibold text-black">${polo.nome}</td>
+          <td class="p-3 font-semibold text-black">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded ${estilo.badgeClass}">${polo.nome}</span>
+          </td>
           <td class="p-3 text-center">${qtdEsc}</td>
           <td class="p-3 text-center whitespace-nowrap no-print">
             <div class="flex justify-center gap-3">
@@ -1328,12 +1367,13 @@
 
       escaloes.forEach(esc => {
         const qtd = atletas.filter(a => chaveComparacao(a.escalao) === chaveComparacao(esc.nome)).length;
-        const polo = obterPoloEscalao(esc.nome);
+        const polo = normalizarTexto(esc.polo) || 'Sem polo';
+        const estilo = estiloLinhaPorPolo(polo);
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-neutral-50";
+        tr.className = estilo.rowClass;
         tr.innerHTML = `
           <td class="p-3 font-semibold text-black">${esc.nome}</td>
-          <td class="p-3"><span class="bg-neutral-200 text-black text-[11px] font-bold px-2.5 py-0.5 rounded-full">${polo}</span></td>
+          <td class="p-3"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${estilo.badgeClass}">${polo}</span></td>
           <td class="p-3 text-center">${qtd}</td>
           <td class="p-3 text-center whitespace-nowrap no-print">
             <div class="flex justify-center gap-3">
@@ -1375,11 +1415,12 @@
       const poloNovo = normalizarTexto(document.getElementById('input-polo-escalao').value);
       if (!nomeNovo) return;
 
-      const duplicado = escaloes.some(item =>
-        item.id !== escalaoEmEdicaoId && chaveComparacao(item.nome) === chaveComparacao(nomeNovo)
+      const chaveNova = chaveEscalaoPolo(nomeNovo, poloNovo);
+      const duplicadoNoMesmoPolo = escaloes.some(item =>
+        item.id !== escalaoEmEdicaoId && chaveEscalaoPolo(item.nome, item.polo) === chaveNova
       );
-      if (duplicado) {
-        alert(`Já existe um escalão registado como "${nomeNovo}". Clique em "Editar" na linha existente para alterar o nome ou o polo.`);
+      if (duplicadoNoMesmoPolo) {
+        alert(`Já existe "${nomeNovo}" no polo "${poloNovo || 'Sem polo'}".`);
         return;
       }
 
@@ -1429,29 +1470,21 @@
       const duplicados = [];
 
       escaloes.forEach(esc => {
-        const chave = chaveComparacao(esc.nome);
-        if (!chave) return;
+        const chave = chaveEscalaoPolo(esc.nome, esc.polo);
+        if (!chaveComparacao(esc.nome)) return;
         if (!vistos.has(chave)) {
           vistos.set(chave, esc);
         } else {
-          const principal = vistos.get(chave);
-          const temPoloAtual = normalizarTexto(esc.polo) !== '';
-          const temPoloPrincipal = normalizarTexto(principal.polo) !== '';
-          if (!temPoloPrincipal && temPoloAtual) {
-            duplicados.push(principal);
-            vistos.set(chave, esc);
-          } else {
-            duplicados.push(esc);
-          }
+          duplicados.push(esc);
         }
       });
 
       if (duplicados.length === 0) {
-        alert("Não foram encontradas duplicatas na lista de escalões.");
+        alert("Não foram encontradas duplicatas (mesmo nome no mesmo polo).");
         return;
       }
 
-      if (!confirm(`Foram encontrados ${duplicados.length} registo(s) duplicado(s) de escalão. Deseja removê-los agora?`)) {
+      if (!confirm(`Foram encontrados ${duplicados.length} escalão(ões) duplicado(s) no mesmo polo. Deseja removê-los agora?`)) {
         return;
       }
 
