@@ -63,7 +63,6 @@
     <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-5">
 
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <!-- ESPAÇO PARA LOGO DO CLUBE -->
         <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
           <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
         </div>
@@ -81,6 +80,12 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-start md:justify-end">
+        <a href="inscricao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Ficha Atleta
+        </a>
+        <a href="distribuicao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Distribuição
+        </a>
         <a href="index.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
           Gestão
         </a>
@@ -175,14 +180,14 @@
 
   <script>
     const firebaseConfig = {
-      apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
-      authDomain: "gestaoescaloes.firebaseapp.com",
-      projectId: "gestaoescaloes",
-      storageBucket: "gestaoescaloes.firebasestorage.app",
-      messagingSenderId: "556102181401",
-      appId: "1:556102181401:web:950959d8b0493f9b7c8088",
-      measurementId: "G-CCJPK9595H"
-    };[cite: 2]
+      apiKey: "AIzaSyAi6xAyqxjunz8LlYV01D6c-Z_iHB1dZdo",
+      authDomain: "fcagestaoescalao.firebaseapp.com",
+      projectId: "fcagestaoescalao",
+      storageBucket: "fcagestaoescalao.firebasestorage.app",
+      messagingSenderId: "100421538069",
+      appId: "1:100421538069:web:f539d8ef32be94adc2d91c",
+      measurementId: "G-6JKS75YKZT"
+    };
 
     if (!firebase.apps.length) {
       firebase.initializeApp(firebaseConfig);
@@ -225,7 +230,6 @@
       escaloesLista = snapEsc.docs.map(d => ({ id: d.id, ...d.data() }));
       treinadoresLista = snapTrein.docs.map(d => ({ id: d.id, ...d.data() }));
 
-      // Exibe atletas já alocados a um escalão pela coordenação
       atletasAlocados = snapAtl.docs
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(a => Boolean(a.escalao));
