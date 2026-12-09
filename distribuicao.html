@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FC Académicos · Distribuição de Pavilhões e Treinos</title>
+  <meta name="title" content="FC Académicos · Distribuição de Pavilhões e Treinos">
+  <meta name="description" content="Mapa de distribuição semanal de treinos por pavilhões, campos, horários e escalões do FC Académicos.">
+
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      background-color: #111111;
+      color: #171717;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .label-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #404040;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .form-input-clean {
+      width: 100%;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      color: #000000;
+      background-color: #fafafa;
+      outline: none;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .form-input-clean:focus {
+      background-color: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .day-pill {
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #d4d4d4;
+      background-color: #ffffff;
+      color: #262626;
+      transition: all 0.15s ease-in-out;
+      white-space: nowrap;
+    }
+
+    .day-pill:hover {
+      background-color: #f5f5f5;
+      border-color: #000000;
+    }
+
+    .day-pill.active {
+      background-color: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#111111]">
+
+  <!-- CABEÇALHO -->
+  <header class="bg-black text-white py-6 md:py-7 px-4 sm:px-6 md:px-10 border-b border-neutral-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <!-- ESPAÇO PARA LOGO DO CLUBE -->
+        <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">
+            FC ACADÉMICOS · ÉPOCA <span id="header-epoca">2026/2027</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+            Distribuição de Pavilhões e Treinos
+          </h1>
+          <p class="text-xs text-neutral-400 mt-1">
+            Consulta semanal por dia, pavilhão, campo, horário e escalão, com edição online na nuvem.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+        <a href="escaloes.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Consulta Escalões
+        </a>
+        <a href="index.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Gestão
+        </a>
+        <button onclick="alternarModoEdicao()" id="btn-modo-edicao" class="px-3.5 py-2 rounded-lg border border-white bg-white text-black text-xs font-bold hover:bg-neutral-200 transition">
+          Editar Mapa (Coord.)
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 py-6 sm:py-8 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <!-- BARRA DE MODO EDIÇÃO (COORDENADOR) -->
+      <div id="painel-edicao-coord" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-neutral-300 shadow-sm no-print space-y-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-neutral-200 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-black text-white px-2.5 py-0.5 rounded-full">Modo Edição Ativo</span>
+            <h2 class="text-base sm:text-lg font-extrabold text-black mt-1">Adicionar ou Alterar Bloco de Treino</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="carregarModeloBaseSeVazio()" class="px-3 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-xs font-semibold text-neutral-900">
+              Carregar Base do Mapa
+            </button>
+            <button type="button" onclick="alternarModoEdicao()" class="px-3 py-1.5 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-xs font-bold text-black">
+              Concluir Edição
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="salvarBlocoTreino(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+          <div>
+            <label class="label-title">DIA *</label>
+            <select id="form-dia" required class="form-input-clean">
+              <option value="Segunda">Segunda</option>
+              <option value="Terça">Terça</option>
+              <option value="Quarta">Quarta</option>
+              <option value="Quinta">Quinta</option>
+              <option value="Sexta">Sexta</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">INÍCIO *</label>
+            <input type="time" id="form-inicio" value="18:30" required class="form-input-clean">
+          </div>
+
+          <div>
+            <label class="label-title">FIM *</label>
+            <input type="time" id="form-fim" value="20:00" required class="form-input-clean">
+          </div>
+
+          <div>
+            <label class="label-title">PAVILHÃO *</label>
+            <select id="form-pavilhao" required class="form-input-clean">
+              <option value="Pav. Alcaides Faria">Pav. Alcaides Faria</option>
+              <option value="Pav. Gonçalo Nunes">Pav. Gonçalo Nunes</option>
+              <option value="Pav. Adães">Pav. Adães</option>
+              <option value="Pav. Manhente">Pav. Manhente</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">CAMPO *</label>
+            <select id="form-campo" required class="form-input-clean">
+              <option value="P1">P1</option>
+              <option value="P2">P2</option>
+              <option value="P3">P3</option>
+              <option value="P1/P2/P3">P1/P2/P3</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">ESCALÃO *</label>
+            <select id="form-escalao" required class="form-input-clean">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">TREINADOR *</label>
+            <input type="text" id="form-treinador" list="lista-treinadores-datalist" required placeholder="Nome do treinador" class="form-input-clean">
+            <datalist id="lista-treinadores-datalist"></datalist>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-7 flex flex-wrap items-center justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancelar-bloco" onclick="resetarFormBloco()" class="hidden px-4 py-2 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-xs font-bold text-black">
+              Cancelar Alteração
+            </button>
+            <button type="submit" id="btn-salvar-bloco" class="px-5 py-2 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-bold">
+              Guardar Bloco na Nuvem
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- CARTÃO PRINCIPAL DE CONSULTA -->
+      <div class="print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200 space-y-5">
+
+        <!-- Seletor rápido de dias -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4 no-print">
+          <div class="flex flex-wrap gap-1.5" id="barra-dias">
+            <button onclick="selecionarDia('')" data-dia="" class="day-pill active">Todos os Dias</button>
+            <button onclick="selecionarDia('Segunda')" data-dia="Segunda" class="day-pill">Segunda</button>
+            <button onclick="selecionarDia('Terça')" data-dia="Terça" class="day-pill">Terça</button>
+            <button onclick="selecionarDia('Quarta')" data-dia="Quarta" class="day-pill">Quarta</button>
+            <button onclick="selecionarDia('Quinta')" data-dia="Quinta" class="day-pill">Quinta</button>
+            <button onclick="selecionarDia('Sexta')" data-dia="Sexta" class="day-pill">Sexta</button>
+          </div>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-xs font-bold text-black">
+            Imprimir Mapa
+          </button>
+        </div>
+
+        <!-- Filtros complementares -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
+          <div>
+            <label class="label-title">PAVILHÃO</label>
+            <select id="filtro-pavilhao" onchange="renderizarDistribuicao()" class="form-input-clean">
+              <option value="">Todos os Pavilhões</option>
+              <option value="Pav. Alcaides Faria">Pav. Alcaides Faria</option>
+              <option value="Pav. Gonçalo Nunes">Pav. Gonçalo Nunes</option>
+              <option value="Pav. Adães">Pav. Adães</option>
+              <option value="Pav. Manhente">Pav. Manhente</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">ESCALÃO</label>
+            <select id="filtro-escalao" onchange="renderizarDistribuicao()" class="form-input-clean">
+              <option value="">Todos os Escalões</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label-title">TREINADOR</label>
+            <select id="filtro-treinador" onchange="renderizarDistribuicao()" class="form-input-clean">
+              <option value="">Todos os Treinadores</option>
+            </select>
+          </div>
+
+          <div class="flex items-end">
+            <span id="contador-blocos" class="text-xs font-bold text-neutral-600 pb-2">0 bloco(s) listado(s)</span>
+          </div>
+        </div>
+
+        <!-- Tabela de Distribuição -->
+        <div class="overflow-x-auto -mx-4 sm:mx-0">
+          <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+            <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+              <thead>
+                <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                  <th class="p-3 whitespace-nowrap">Dia</th>
+                  <th class="p-3 whitespace-nowrap">Horário</th>
+                  <th class="p-3 whitespace-nowrap">Pavilhão</th>
+                  <th class="p-3 whitespace-nowrap">Campo</th>
+                  <th class="p-3 whitespace-nowrap">Escalão</th>
+                  <th class="p-3 whitespace-nowrap">Treinador</th>
+                  <th id="th-acoes-coord" class="hidden p-3 text-center whitespace-nowrap no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-distribuicao" class="divide-y divide-neutral-200 text-neutral-900">
+                <tr><td colspan="6" class="p-6 text-center text-neutral-500">A carregar distribuição...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
+      authDomain: "gestaoescaloes.firebaseapp.com",
+      projectId: "gestaoescaloes",
+      storageBucket: "gestaoescaloes.firebasestorage.app",
+      messagingSenderId: "556102181401",
+      appId: "1:556102181401:web:950959d8b0493f9b7c8088",
+      measurementId: "G-CCJPK9595H"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    const ORDEM_DIAS = { "Segunda": 1, "Terça": 2, "Quarta": 3, "Quinta": 4, "Sexta": 5 };
+
+    // Base inicial extraída do mapa de distribuição semanal de Barcelos (2026/2027)
+    const MAPA_BASE_INICIAL = [
+      { dia: "Segunda", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Alcaides Faria", campo: "P1", escalao: "Infantis A Fem.", treinador: "Jorge Torres" },
+      { dia: "Segunda", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Alcaides Faria", campo: "P2", escalao: "Infantis B Fem.", treinador: "Leandro Franco" },
+      { dia: "Segunda", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Alcaides Faria", campo: "P3", escalao: "Cadetes Fem.", treinador: "Pedro Pavezzi" },
+      { dia: "Segunda", inicio: "22:30", fim: "00:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Veteranos Masc. (+35 e +45)", treinador: "Carlos Martins" },
+      { dia: "Segunda", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Adães", campo: "P1", escalao: "Iniciadas A Fem.", treinador: "Inês Ferreira" },
+      { dia: "Segunda", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Adães", campo: "P2", escalao: "Cadetes Masc.", treinador: "Bruno Pereira" },
+      { dia: "Segunda", inicio: "20:30", fim: "22:30", pavilhao: "Pav. Adães", campo: "P1", escalao: "Seniores Masc.", treinador: "Hélder Serrão" },
+      { dia: "Segunda", inicio: "20:30", fim: "22:30", pavilhao: "Pav. Adães", campo: "P2", escalao: "Seniores Fem.", treinador: "Cristina Cortez" },
+      { dia: "Segunda", inicio: "18:30", fim: "19:45", pavilhao: "Pav. Manhente", campo: "P1/P2/P3", escalao: "Minis A/B", treinador: "Apoio Minis" },
+
+      { dia: "Terça", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Alcaides Faria", campo: "P1", escalao: "Juniores A Fem.", treinador: "Ricardo Magno" },
+      { dia: "Terça", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Alcaides Faria", campo: "P2", escalao: "Iniciadas A Fem.", treinador: "Inês Ferreira" },
+      { dia: "Terça", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Alcaides Faria", campo: "P3", escalao: "Juvenis A Fem.", treinador: "Ricardo Pereira" },
+      { dia: "Terça", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Minis A Barcelos", treinador: "Apoio Minis" },
+      { dia: "Terça", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P2", escalao: "Minis B Barcelos", treinador: "Apoio Minis" },
+      { dia: "Terça", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P3", escalao: "Iniciadas B Fem.", treinador: "Catarina Alexandre" },
+      { dia: "Terça", inicio: "20:00", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Juvenis B Fem.", treinador: "Hamilton Junior" },
+      { dia: "Terça", inicio: "20:00", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P2", escalao: "Juvenis Masc.", treinador: "Bruno Pereira" },
+      { dia: "Terça", inicio: "20:00", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P3", escalao: "Cadetes Fem.", treinador: "Pedro Pavezzi" },
+      { dia: "Terça", inicio: "18:30", fim: "19:45", pavilhao: "Pav. Manhente", campo: "P1/P2/P3", escalao: "Minis A/B", treinador: "Apoio Minis" },
+
+      { dia: "Quarta", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Alcaides Faria", campo: "P1", escalao: "Cadetes Masc.", treinador: "Bruno Pereira" },
+      { dia: "Quarta", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Alcaides Faria", campo: "P2", escalao: "Iniciadas B Fem.", treinador: "Catarina Alexandre" },
+      { dia: "Quarta", inicio: "18:30", fim: "20:25", pavilhao: "Pav. Alcaides Faria", campo: "P3", escalao: "Juvenis B Fem.", treinador: "Hamilton Junior" },
+      { dia: "Quarta", inicio: "22:00", fim: "00:00", pavilhao: "Pav. Alcaides Faria", campo: "P1", escalao: "Veteranos Masc. (+35 e +45)", treinador: "Carlos Martins" },
+      { dia: "Quarta", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Infantis A Fem.", treinador: "Jorge Torres" },
+      { dia: "Quarta", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Gonçalo Nunes", campo: "P2", escalao: "Cadetes Fem.", treinador: "Pedro Pavezzi" },
+      { dia: "Quarta", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Gonçalo Nunes", campo: "P3", escalao: "Infantis B Fem.", treinador: "Leandro Franco" },
+      { dia: "Quarta", inicio: "20:30", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Juvenis A Fem.", treinador: "Ricardo Pereira" },
+      { dia: "Quarta", inicio: "20:30", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P2", escalao: "Juniores A Fem.", treinador: "Ricardo Magno" },
+      { dia: "Quarta", inicio: "20:30", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P3", escalao: "Juvenis Masc.", treinador: "Bruno Pereira" },
+      { dia: "Quarta", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Adães", campo: "P2", escalao: "Seniores Fem.", treinador: "Cristina Cortez" },
+
+      { dia: "Quinta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Minis A Barcelos", treinador: "Apoio Minis" },
+      { dia: "Quinta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P2", escalao: "Minis B Barcelos", treinador: "Apoio Minis" },
+      { dia: "Quinta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P3", escalao: "Cadetes Fem.", treinador: "Pedro Pavezzi" },
+      { dia: "Quinta", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Adães", campo: "P1", escalao: "Iniciadas A Fem.", treinador: "Inês Ferreira" },
+      { dia: "Quinta", inicio: "18:30", fim: "20:30", pavilhao: "Pav. Adães", campo: "P2", escalao: "Cadetes Masc.", treinador: "Bruno Pereira" },
+      { dia: "Quinta", inicio: "20:30", fim: "22:30", pavilhao: "Pav. Adães", campo: "P1", escalao: "Seniores Masc.", treinador: "Hélder Serrão" },
+      { dia: "Quinta", inicio: "20:30", fim: "22:30", pavilhao: "Pav. Adães", campo: "P2", escalao: "Seniores Fem.", treinador: "Cristina Cortez" },
+      { dia: "Quinta", inicio: "18:30", fim: "19:45", pavilhao: "Pav. Manhente", campo: "P1/P2/P3", escalao: "Minis A/B", treinador: "Apoio Minis" },
+
+      { dia: "Sexta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Alcaides Faria", campo: "P1", escalao: "Minis A Barcelos", treinador: "Apoio Minis" },
+      { dia: "Sexta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Alcaides Faria", campo: "P2", escalao: "Minis B Barcelos", treinador: "Apoio Minis" },
+      { dia: "Sexta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Alcaides Faria", campo: "P3", escalao: "Minis B Barcelos", treinador: "Apoio Minis" },
+      { dia: "Sexta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Infantis A Fem.", treinador: "Jorge Torres" },
+      { dia: "Sexta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P2", escalao: "Iniciadas B Fem.", treinador: "Catarina Alexandre" },
+      { dia: "Sexta", inicio: "18:30", fim: "20:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P3", escalao: "Infantis B Fem.", treinador: "Leandro Franco" },
+      { dia: "Sexta", inicio: "20:00", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Juvenis A Fem.", treinador: "Ricardo Pereira" },
+      { dia: "Sexta", inicio: "20:00", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P2", escalao: "Juniores A Fem.", treinador: "Ricardo Magno" },
+      { dia: "Sexta", inicio: "20:00", fim: "22:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P3", escalao: "Juvenis B Fem.", treinador: "Hamilton Junior" },
+      { dia: "Sexta", inicio: "22:00", fim: "00:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P1", escalao: "Juvenis Masc.", treinador: "Bruno Pereira" },
+      { dia: "Sexta", inicio: "22:00", fim: "00:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P2", escalao: "Veteranos Fem. +35", treinador: "Coordenação" },
+      { dia: "Sexta", inicio: "22:00", fim: "00:00", pavilhao: "Pav. Gonçalo Nunes", campo: "P3", escalao: "Veteranos Fem. Social", treinador: "Coordenação" },
+      { dia: "Sexta", inicio: "21:00", fim: "23:00", pavilhao: "Pav. Manhente", campo: "P1/P2/P3", escalao: "Seniores Masc. (Manhente)", treinador: "Hélder Serrão" }
+    ];
+
+    let blocosTreino = [];
+    let escaloesCadastrados = [];
+    let treinadoresCadastrados = [];
+    let diaSelecionado = "";
+    let modoEdicao = false;
+    let blocoEmEdicaoId = null;
+
+    function selecionarDia(dia) {
+      diaSelecionado = dia;
+      document.querySelectorAll('#barra-dias .day-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.dia === dia);
+      });
+      renderizarDistribuicao();
+    }
+
+    function alternarModoEdicao() {
+      modoEdicao = !modoEdicao;
+      document.getElementById('painel-edicao-coord').classList.toggle('hidden', !modoEdicao);
+      document.getElementById('th-acoes-coord').classList.toggle('hidden', !modoEdicao);
+      document.getElementById('btn-modo-edicao').innerText = modoEdicao ? "Fechar Edição" : "Editar Mapa (Coord.)";
+      renderizarDistribuicao();
+    }
+
+    async function carregarTudo() {
+      try {
+        const cfg = await db.collection('config_sistema').doc('epoca').get();
+        if (cfg.exists && cfg.data().epocaAtual) {
+          document.getElementById('header-epoca').innerText = cfg.data().epocaAtual;
+        }
+      } catch (e) {}
+
+      const [snapEsc, snapTrein, snapBlocos] = await Promise.all([
+        db.collection('escaloes').orderBy('nome', 'asc').get(),
+        db.collection('treinadores').orderBy('nome', 'asc').get(),
+        db.collection('distribuicao_treinos').get()
+      ]);
+
+      escaloesCadastrados = snapEsc.docs.map(d => ({ id: d.id, ...d.data() }));
+      treinadoresCadastrados = snapTrein.docs.map(d => ({ id: d.id, ...d.data() }));
+      blocosTreino = snapBlocos.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      preencherOpcoes();
+      renderizarDistribuicao();
+    }
+
+    async function carregarModeloBaseSeVazio() {
+      if (blocosTreino.length > 0 && !confirm("Já existem blocos na nuvem. Deseja adicionar os blocos do mapa base mesmo assim?")) {
+        return;
+      }
+      const batch = db.batch();
+      MAPA_BASE_INICIAL.forEach(bloco => {
+        const ref = db.collection('distribuicao_treinos').doc();
+        batch.set(ref, { ...bloco, criadoEm: firebase.firestore.FieldValue.serverTimestamp() });
+      });
+      await batch.commit();
+      await carregarTudo();
+    }
+
+    function preencherOpcoes() {
+      const nomesEsc = new Set([
+        ...escaloesCadastrados.map(e => e.nome),
+        ...blocosTreino.map(b => b.escalao).filter(Boolean)
+      ]);
+      const listaEscOrdenada = Array.from(nomesEsc).sort();
+
+      document.getElementById('filtro-escalao').innerHTML =
+        `<option value="">Todos os Escalões</option>` +
+        listaEscOrdenada.map(e => `<option value="${e}">${e}</option>`).join('');
+
+      document.getElementById('form-escalao').innerHTML =
+        `<option value="">Selecione...</option>` +
+        listaEscOrdenada.map(e => `<option value="${e}">${e}</option>`).join('');
+
+      const nomesTrein = new Set([
+        ...treinadoresCadastrados.map(t => t.nome).filter(Boolean),
+        ...blocosTreino.map(b => b.treinador).filter(Boolean)
+      ]);
+      const listaTreinOrdenada = Array.from(nomesTrein).sort();
+
+      document.getElementById('filtro-treinador').innerHTML =
+        `<option value="">Todos os Treinadores</option>` +
+        listaTreinOrdenada.map(t => `<option value="${t}">${t}</option>`).join('');
+
+      document.getElementById('lista-treinadores-datalist').innerHTML =
+        listaTreinOrdenada.map(t => `<option value="${t}">`).join('');
+    }
+
+    function renderizarDistribuicao() {
+      const pavFiltro = document.getElementById('filtro-pavilhao').value;
+      const escFiltro = document.getElementById('filtro-escalao').value;
+      const treinFiltro = document.getElementById('filtro-treinador').value;
+
+      const filtrados = blocosTreino
+        .filter(b => {
+          const okDia = !diaSelecionado || b.dia === diaSelecionado;
+          const okPav = !pavFiltro || b.pavilhao === pavFiltro;
+          const okEsc = !escFiltro || b.escalao === escFiltro;
+          const okTrein = !treinFiltro || b.treinador === treinFiltro;
+          return okDia && okPav && okEsc && okTrein;
+        })
+        .sort((a, b) => {
+          const dA = ORDEM_DIAS[a.dia] || 99;
+          const dB = ORDEM_DIAS[b.dia] || 99;
+          if (dA !== dB) return dA - dB;
+          if ((a.inicio || '') !== (b.inicio || '')) return (a.inicio || '').localeCompare(b.inicio || '');
+          return (a.pavilhao || '').localeCompare(b.pavilhao || '');
+        });
+
+      document.getElementById('contador-blocos').innerText = `${filtrados.length} bloco(s) listado(s)`;
+      const tbody = document.getElementById('tbody-distribuicao');
+      tbody.innerHTML = '';
+
+      const cols = modoEdicao ? 7 : 6;
+      if (filtrados.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${cols}" class="p-6 text-center text-neutral-500">Nenhum bloco de treino encontrado para os filtros selecionados.</td></tr>`;
+        return;
+      }
+
+      filtrados.forEach(b => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-black whitespace-nowrap">${b.dia || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${b.inicio || ''} – ${b.fim || ''}</td>
+          <td class="p-3 whitespace-nowrap">${b.pavilhao || '-'}</td>
+          <td class="p-3 font-semibold whitespace-nowrap">${b.campo || '-'}</td>
+          <td class="p-3 font-bold text-black whitespace-nowrap">${b.escalao || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${b.treinador || '-'}</td>
+          ${modoEdicao ? `
+            <td class="p-3 text-center whitespace-nowrap no-print">
+              <div class="flex justify-center gap-3">
+                <button onclick="editarBloco('${b.id}')" class="text-xs font-bold underline text-black">Editar</button>
+                <button onclick="apagarBloco('${b.id}')" class="text-xs font-bold underline text-neutral-600 hover:text-black">Apagar</button>
+              </div>
+            </td>
+          ` : ''}
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editarBloco(id) {
+      const b = blocosTreino.find(item => item.id === id);
+      if (!b) return;
+      blocoEmEdicaoId = id;
+      document.getElementById('form-dia').value = b.dia || 'Segunda';
+      document.getElementById('form-inicio').value = b.inicio || '18:30';
+      document.getElementById('form-fim').value = b.fim || '20:00';
+      document.getElementById('form-pavilhao').value = b.pavilhao || 'Pav. Alcaides Faria';
+      document.getElementById('form-campo').value = b.campo || 'P1';
+      document.getElementById('form-escalao').value = b.escalao || '';
+      document.getElementById('form-treinador').value = b.treinador || '';
+      document.getElementById('btn-salvar-bloco').innerText = "Atualizar Bloco";
+      document.getElementById('btn-cancelar-bloco').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetarFormBloco() {
+      blocoEmEdicaoId = null;
+      document.getElementById('form-escalao').value = '';
+      document.getElementById('form-treinador').value = '';
+      document.getElementById('btn-salvar-bloco').innerText = "Guardar Bloco na Nuvem";
+      document.getElementById('btn-cancelar-bloco').classList.add('hidden');
+    }
+
+    async function salvarBlocoTreino(e) {
+      e.preventDefault();
+      const novoBloco = {
+        dia: document.getElementById('form-dia').value,
+        inicio: document.getElementById('form-inicio').value,
+        fim: document.getElementById('form-fim').value,
+        pavilhao: document.getElementById('form-pavilhao').value,
+        campo: document.getElementById('form-campo').value,
+        escalao: document.getElementById('form-escalao').value,
+        treinador: document.getElementById('form-treinador').value.trim(),
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      const conflito = blocosTreino.find(b =>
+        b.id !== blocoEmEdicaoId &&
+        b.dia === novoBloco.dia &&
+        b.pavilhao === novoBloco.pavilhao &&
+        b.campo === novoBloco.campo &&
+        b.inicio === novoBloco.inicio
+      );
+
+      if (conflito && !confirm(`Já existe "${conflito.escalao}" em ${novoBloco.pavilhao} (${novoBloco.campo}) às ${novoBloco.inicio} na ${novoBloco.dia}. Deseja guardar mesmo assim?`)) {
+        return;
+      }
+
+      try {
+        if (blocoEmEdicaoId) {
+          await db.collection('distribuicao_treinos').doc(blocoEmEdicaoId).update(novoBloco);
+        } else {
+          novoBloco.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection('distribuicao_treinos').add(novoBloco);
+        }
+        resetarFormBloco();
+        await carregarTudo();
+      } catch (err) {
+        alert("Erro ao guardar bloco de treino.");
+      }
+    }
+
+    async function apagarBloco(id) {
+      if (!confirm("Confirma a remoção deste bloco de treino?")) return;
+      try {
+        await db.collection('distribuicao_treinos').doc(id).delete();
+        await carregarTudo();
+      } catch (err) {
+        alert("Erro ao apagar bloco de treino.");
+      }
+    }
+
+    carregarTudo();
+  </script>
+</body>
+</html>
