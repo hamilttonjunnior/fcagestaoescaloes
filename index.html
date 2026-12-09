@@ -424,11 +424,16 @@
 
           <!-- BLOCO ESCALÕES -->
           <div class="space-y-4 pt-2">
-            <div class="pb-3 border-b border-neutral-200 no-print">
-              <h2 class="text-lg sm:text-xl font-extrabold text-black">Gestão de Escalões</h2>
-              <p class="text-xs text-neutral-500 mt-0.5">
-                Crie, edite ou remova escalões sem duplicatas e associe cada um ao respetivo polo.
-              </p>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-neutral-200 no-print">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-black">Gestão de Escalões</h2>
+                <p class="text-xs text-neutral-500 mt-0.5">
+                  Para alterar o polo ou nome de um escalão existente, clique em <strong>Editar</strong> na linha correspondente.
+                </p>
+              </div>
+              <button type="button" onclick="limparDuplicatasEscaloes()" class="px-3.5 py-2 rounded-lg border border-neutral-300 bg-neutral-100 hover:bg-neutral-200 text-xs font-bold text-black transition">
+                Limpar Duplicatas
+              </button>
             </div>
 
             <form onsubmit="salvarEscalao(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
@@ -1239,9 +1244,11 @@
       if (!p) return;
       poloEmEdicaoId = id;
       document.getElementById('label-form-polo').innerText = "EDITAR POLO";
-      document.getElementById('input-nome-polo').value = p.nome;
+      const inputPolo = document.getElementById('input-nome-polo');
+      inputPolo.value = normalizarTexto(p.nome);
       document.getElementById('btn-salvar-polo').innerText = "Guardar Polo";
       document.getElementById('btn-cancelar-polo').classList.remove('hidden');
+      inputPolo.focus();
     }
 
     function cancelarEdicaoPolo() {
@@ -1285,7 +1292,7 @@
             nome: nomeLimpo,
             criadoEm: firebase.firestore.FieldValue.serverTimestamp()
           });
-          document.getElementById('input-nome-polo').value = '';
+          cancelarEdicaoPolo();
         }
         await recarregarTudo();
       } catch (err) {
@@ -1344,10 +1351,13 @@
       if (!esc) return;
       escalaoEmEdicaoId = id;
       document.getElementById('label-form-escalao').innerText = "EDITAR ESCALÃO";
-      document.getElementById('input-nome-escalao').value = esc.nome;
-      document.getElementById('input-polo-escalao').value = esc.polo || '';
+      const inputNome = document.getElementById('input-nome-escalao');
+      const selectPolo = document.getElementById('input-polo-escalao');
+      inputNome.value = normalizarTexto(esc.nome);
+      selectPolo.value = normalizarTexto(esc.polo);
       document.getElementById('btn-salvar-escalao').innerText = "Guardar Alterações";
       document.getElementById('btn-cancelar-escalao').classList.remove('hidden');
+      inputNome.focus();
     }
 
     function cancelarEdicaoEscalao() {
@@ -1369,7 +1379,7 @@
         item.id !== escalaoEmEdicaoId && chaveComparacao(item.nome) === chaveComparacao(nomeNovo)
       );
       if (duplicado) {
-        alert(`Já existe um escalão registado como "${nomeNovo}".`);
+        alert(`Já existe um escalão registado como "${nomeNovo}". Clique em "Editar" na linha existente para alterar o nome ou o polo.`);
         return;
       }
 
@@ -1378,7 +1388,8 @@
           const antigo = escaloes.find(item => item.id === escalaoEmEdicaoId);
           await db.collection('escaloes').doc(escalaoEmEdicaoId).update({
             nome: nomeNovo,
-            polo: poloNovo
+            polo: poloNovo,
+            atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
           });
 
           if (antigo && antigo.nome !== nomeNovo) {
@@ -1404,12 +1415,58 @@
             polo: poloNovo,
             criadoEm: firebase.firestore.FieldValue.serverTimestamp()
           });
-          document.getElementById('input-nome-escalao').value = '';
-          document.getElementById('input-polo-escalao').value = '';
+          cancelarEdicaoEscalao();
         }
         await recarregarTudo();
       } catch (err) {
+        console.error(err);
         alert("Erro ao guardar escalão.");
+      }
+    }
+
+    async function limparDuplicatasEscaloes() {
+      const vistos = new Map();
+      const duplicados = [];
+
+      escaloes.forEach(esc => {
+        const chave = chaveComparacao(esc.nome);
+        if (!chave) return;
+        if (!vistos.has(chave)) {
+          vistos.set(chave, esc);
+        } else {
+          const principal = vistos.get(chave);
+          const temPoloAtual = normalizarTexto(esc.polo) !== '';
+          const temPoloPrincipal = normalizarTexto(principal.polo) !== '';
+          if (!temPoloPrincipal && temPoloAtual) {
+            duplicados.push(principal);
+            vistos.set(chave, esc);
+          } else {
+            duplicados.push(esc);
+          }
+        }
+      });
+
+      if (duplicados.length === 0) {
+        alert("Não foram encontradas duplicatas na lista de escalões.");
+        return;
+      }
+
+      if (!confirm(`Foram encontrados ${duplicados.length} registo(s) duplicado(s) de escalão. Deseja removê-los agora?`)) {
+        return;
+      }
+
+      try {
+        const batch = db.batch();
+        duplicados.forEach(dup => {
+          batch.delete(db.collection('escaloes').doc(dup.id));
+        });
+        await batch.commit();
+        cancelarEdicaoEscalao();
+        await recarregarTudo();
+        alert(`${duplicados.length} duplicata(s) removida(s) com sucesso.`);
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao remover duplicatas.");
       }
     }
 
