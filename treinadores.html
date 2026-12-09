@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FC Académicos · Treinadores & Administração</title>
+  <meta name="title" content="FC Académicos · Treinadores & Administração">
+  <meta name="description" content="Cadastro, edição, consulta de ficha em PDF e administração de treinadores do FC Académicos.">
+
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      background-color: #111111;
+      color: #171717;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .label-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #404040;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .form-input-clean {
+      width: 100%;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.85rem;
+      color: #000000;
+      background-color: #fafafa;
+      outline: none;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .form-input-clean:focus {
+      background-color: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .section-divider {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #000000;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .escalao-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      background-color: #fafafa;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #171717;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+      user-select: none;
+    }
+
+    .escalao-chip:has(input:checked) {
+      background-color: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    .pdf-document {
+      background: #ffffff;
+      color: #171717;
+      padding: 1.25rem;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    @media (min-width: 640px) {
+      .pdf-document {
+        padding: 2rem;
+      }
+    }
+
+    .pdf-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .pdf-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .pdf-section-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #171717;
+      background-color: #f5f5f5;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-left: 3px solid #000000;
+      padding: 0.3rem 0.6rem;
+      margin-top: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .pdf-field-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #525252;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pdf-field-value {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #000000;
+      margin-top: 0.1rem;
+      word-break: break-word;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#111111]">
+
+  <!-- CABEÇALHO -->
+  <header class="bg-black text-white py-6 md:py-7 px-4 sm:px-6 md:px-10 border-b border-neutral-800 no-print">
+    <div class="max-w-6xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">
+            FC ACADÉMICOS · ÉPOCA <span id="header-epoca">2026/2027</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+            Treinadores & Equipa Técnica
+          </h1>
+          <p class="text-xs text-neutral-400 mt-1">
+            Cadastro, edição, emissão de ficha em PDF e administração completa de treinadores.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+        <button onclick="mudarAbaTreinador('cadastro')" id="btn-tab-cadastro" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Cadastro
+        </button>
+        <button onclick="mudarAbaTreinador('admin')" id="btn-tab-admin-trein" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Administração
+        </button>
+        <a href="inscricao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Ficha Atleta
+        </a>
+        <a href="escaloes.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Consulta Escalões
+        </a>
+        <a href="index.html" class="px-3.5 py-2 rounded-lg border border-white bg-white text-xs font-bold text-black hover:bg-neutral-200 transition">
+          Gestão
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 py-6 sm:py-8 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- ========================================== -->
+      <!-- SECÇÃO 1: FORMULÁRIO DE CADASTRO / EDIÇÃO  -->
+      <!-- ========================================== -->
+      <section id="sec-cadastro-treinador" class="max-w-5xl mx-auto">
+
+        <div id="aviso-erro-db" class="hidden mb-5 p-4 rounded-xl bg-white border-2 border-black text-xs text-neutral-900 space-y-1">
+          <div class="font-extrabold uppercase tracking-wider text-black">Detalhe do erro de base de dados:</div>
+          <div id="texto-erro-db" class="font-mono text-[11px] text-neutral-700"></div>
+        </div>
+
+        <form id="form-treinador" onsubmit="guardarTreinador(event)" class="bg-white p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200 space-y-8">
+
+          <!-- BANNER DE EDIÇÃO -->
+          <div id="banner-edicao-treinador" class="hidden p-4 bg-neutral-100 border border-neutral-400 rounded-xl flex flex-col sm:flex-row gap-2 justify-between items-start sm:items-center text-xs text-neutral-900">
+            <span>A editar a ficha do treinador: <strong id="nome-treinador-editando"></strong></span>
+            <button type="button" onclick="cancelarEdicaoTreinador()" class="text-black underline hover:no-underline font-bold">
+              Cancelar Edição
+            </button>
+          </div>
+
+          <!-- 01 DADOS DO TREINADOR & FPV -->
+          <div>
+            <h2 class="section-divider">01 Dados do Treinador & FPV</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="label-title">NOME COMPLETO DO TREINADOR *</label>
+                <input type="text" id="treinador-nome" required placeholder="Nome completo" class="form-input-clean">
+              </div>
+
+              <div>
+                <label class="label-title">N.º DE INSCRIÇÃO NA FPV</label>
+                <input type="text" id="treinador-fpv" placeholder="Ex.: 4532" class="form-input-clean">
+                <span class="text-[11px] text-neutral-500 mt-1 block">Se ainda não tiver ou estiver em atualização, pode preencher depois.</span>
+              </div>
+
+              <div>
+                <label class="label-title">CONTACTO TELEFÓNICO *</label>
+                <input type="tel" id="treinador-telefone" required placeholder="Ex.: 912 000 000" class="form-input-clean">
+              </div>
+
+              <div>
+                <label class="label-title">E-MAIL</label>
+                <input type="email" id="treinador-email" placeholder="nome@exemplo.pt" class="form-input-clean">
+              </div>
+
+              <div>
+                <label class="label-title">DATA DE NASCIMENTO *</label>
+                <input type="date" id="treinador-nascimento" required class="form-input-clean">
+              </div>
+
+              <div>
+                <label class="label-title">FUNÇÃO NA ÉPOCA</label>
+                <select id="treinador-funcao" class="form-input-clean">
+                  <option value="Treinador Principal">Treinador Principal</option>
+                  <option value="Treinador Adjunto">Treinador Adjunto</option>
+                  <option value="Apoio / Formação">Apoio / Formação</option>
+                  <option value="Coordenador / Direção Técnica">Coordenador / Direção Técnica</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="label-title">GRAU / HABILITAÇÃO (FPV / IPDJ)</label>
+                <input type="text" id="treinador-grau" placeholder="Ex.: Grau I, Grau II, Estagiário..." class="form-input-clean">
+              </div>
+            </div>
+          </div>
+
+          <!-- 02 IDENTIFICAÇÃO, DOCUMENTAÇÃO & MORADA -->
+          <div>
+            <h2 class="section-divider">02 Identificação, Documentação & Morada</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+              <div>
+                <label class="label-title">TIPO DE DOCUMENTO *</label>
+                <select id="treinador-doc-tipo" required class="form-input-clean">
+                  <option value="Cartão de Cidadão">Cartão de Cidadão (CC)</option>
+                  <option value="Título de Residência">Título de Residência</option>
+                  <option value="Passaporte">Passaporte</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="label-title">N.º DO DOCUMENTO *</label>
+                <input type="text" id="treinador-doc-numero" required placeholder="N.º CC / AR / Passaporte" class="form-input-clean">
+              </div>
+
+              <div>
+                <label class="label-title">VALIDADE DO DOCUMENTO</label>
+                <input type="date" id="treinador-doc-validade" class="form-input-clean">
+              </div>
+
+              <div>
+                <label class="label-title">NIF</label>
+                <input type="text" id="treinador-nif" placeholder="Ex.: 123456789" class="form-input-clean">
+              </div>
+
+              <div>
+                <label class="label-title">NACIONALIDADE</label>
+                <input type="text" id="treinador-nacionalidade" placeholder="Ex.: Portuguesa / Brasileira" class="form-input-clean">
+              </div>
+
+              <div>
+                <label class="label-title">CÓDIGO POSTAL *</label>
+                <input type="text" id="treinador-cp" required placeholder="Ex.: 4750-000" class="form-input-clean">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="label-title">MORADA COMPLETA *</label>
+                <input type="text" id="treinador-morada" required placeholder="Rua, n.º, andar, freguesia / localidade" class="form-input-clean">
+              </div>
+            </div>
+          </div>
+
+          <!-- 03 DESIGNAÇÃO DE ESCALÕES -->
+          <div>
+            <h2 class="section-divider">03 Designação de Escalões</h2>
+            <p class="text-xs text-neutral-500 mb-3">
+              Selecione um ou mais escalões designados. Se ficar em branco, entra como <strong>A aguardar designação</strong> para o coordenador definir na gestão.
+            </p>
+            <div id="container-escaloes-checks" class="flex flex-wrap gap-2">
+              <span class="text-xs text-neutral-400">A carregar escalões...</span>
+            </div>
+          </div>
+
+          <!-- 04 OBSERVAÇÕES INTERNAS -->
+          <div>
+            <h2 class="section-divider">04 Observações Internas</h2>
+            <div>
+              <label class="label-title">NOTAS (DISPONIBILIDADE, PAVILHÃO, OBSERVAÇÕES)</label>
+              <textarea id="treinador-notas" rows="3" placeholder="Opcional: notas para coordenação ou distribuição de treinos" class="form-input-clean"></textarea>
+            </div>
+          </div>
+
+          <!-- BOTÕES -->
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t border-neutral-200">
+            <button type="submit" id="btn-guardar-treinador" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2">
+              <span id="txt-btn-guardar">Guardar & Gerar Ficha em PDF</span>
+            </button>
+
+            <button type="button" onclick="limparFormulario()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold border border-neutral-300 transition">
+              Limpar
+            </button>
+          </div>
+
+        </form>
+
+      </section>
+
+      <!-- ========================================== -->
+      <!-- SECÇÃO 2: PAINEL DE ADMINISTRAÇÃO         -->
+      <!-- ========================================== -->
+      <section id="sec-admin-treinadores" class="hidden">
+
+        <!-- Login -->
+        <div id="admin-trein-login-box" class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl border border-neutral-200 mt-4">
+          <h2 class="text-xl font-bold text-black text-center mb-1">Administração de Treinadores</h2>
+          <p class="text-xs text-neutral-500 text-center mb-6">Acesso Reservado · Coordenação & Informática</p>
+
+          <form onsubmit="autenticarAdminTrein(event)" class="space-y-4">
+            <div>
+              <label class="label-title">UTILIZADOR</label>
+              <input type="text" id="login-trein-user" required placeholder="ex: hamiltonjunior" class="form-input-clean">
+            </div>
+            <div>
+              <label class="label-title">PALAVRA-PASSE</label>
+              <input type="password" id="login-trein-pass" required class="form-input-clean">
+            </div>
+            <button type="submit" class="w-full bg-black hover:bg-neutral-800 text-white font-semibold py-2.5 rounded-lg text-xs uppercase tracking-wider transition">
+              Entrar na Administração
+            </button>
+          </form>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="admin-trein-dashboard" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200 space-y-6">
+
+          <div class="no-print border-b border-neutral-200 pb-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <span id="badge-admin-trein" class="bg-neutral-100 text-neutral-800 border border-neutral-300 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Sessão Ativa</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-black mt-2">Treinadores Registados</h2>
+              <p class="text-xs text-neutral-500 mt-0.5">Consulte fichas completas, reimprima/descarregue PDF ou edite dados e escalões.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 w-full md:w-auto">
+              <button onclick="mudarAbaTreinador('cadastro')" class="bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition">
+                + Novo Treinador
+              </button>
+              <button onclick="window.print()" class="bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-semibold px-4 py-2.5 rounded-lg border border-neutral-300 transition">
+                Imprimir Lista
+              </button>
+              <button onclick="logoutAdminTrein()" class="bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-neutral-300 transition">
+                Sair
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtros -->
+          <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
+            <div>
+              <label class="label-title">PESQUISAR NOME / FPV / DOC / NIF</label>
+              <input type="text" id="filtro-trein-texto" onkeyup="renderizarTabelaTreinadores()" placeholder="Digite para procurar..." class="form-input-clean">
+            </div>
+            <div>
+              <label class="label-title">FILTRAR POR FUNÇÃO</label>
+              <select id="filtro-trein-funcao" onchange="renderizarTabelaTreinadores()" class="form-input-clean">
+                <option value="">Todas as Funções</option>
+                <option value="Treinador Principal">Treinador Principal</option>
+                <option value="Treinador Adjunto">Treinador Adjunto</option>
+                <option value="Apoio / Formação">Apoio / Formação</option>
+                <option value="Coordenador / Direção Técnica">Coordenador / Direção Técnica</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <span id="total-treinadores-admin" class="text-xs text-neutral-600 font-semibold mb-2">Total de treinadores: 0</span>
+            </div>
+          </div>
+
+          <!-- Tabela -->
+          <div class="overflow-x-auto -mx-4 sm:mx-0">
+            <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+              <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+                <thead>
+                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                    <th class="p-3 whitespace-nowrap">Nome Completo</th>
+                    <th class="p-3 whitespace-nowrap">FPV</th>
+                    <th class="p-3 whitespace-nowrap">Função</th>
+                    <th class="p-3 whitespace-nowrap">Documento</th>
+                    <th class="p-3 whitespace-nowrap">Escalões</th>
+                    <th class="p-3 whitespace-nowrap">Contacto</th>
+                    <th class="p-3 no-print text-center whitespace-nowrap">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-treinadores-admin" class="divide-y divide-neutral-200 text-neutral-800">
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL POPUP: FICHA OFICIAL DO TREINADOR / PDF -->
+  <!-- ========================================== -->
+  <div id="modal-ficha-treinador" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
+    <div id="modal-trein-container-card" class="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-6 md:p-8 max-h-[92vh] overflow-y-auto relative shadow-2xl border border-neutral-300">
+
+      <div class="flex justify-between items-center border-b border-neutral-200 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-black bg-neutral-200 px-2.5 py-1 rounded-full">Ficha Oficial · Equipa Técnica</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-black mt-1">Ficha do Treinador</h3>
+        </div>
+        <button onclick="fecharModalTreinador()" class="text-neutral-500 hover:text-black font-bold text-2xl px-2">&times;</button>
+      </div>
+
+      <div id="conteudo-modal-ficha-treinador" class="pdf-document border border-neutral-300 rounded-2xl">
+      </div>
+
+      <div class="mt-6 flex flex-col sm:flex-row justify-end gap-2.5 border-t border-neutral-200 pt-4">
+        <button onclick="fecharModalTreinador()" class="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl border border-neutral-300 transition">
+          Fechar
+        </button>
+        <button id="btn-export-trein-pdf" onclick="" class="w-full sm:w-auto px-6 py-2.5 text-xs font-semibold text-white bg-black hover:bg-neutral-800 rounded-xl transition flex items-center justify-center gap-2">
+          Descarregar / Reimprimir PDF
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const ESCALOES_PADRAO = [
+      "Minis A",
+      "Minis B",
+      "Minis A/B (Manhente)",
+      "Infantis A Fem.",
+      "Infantis B Fem.",
+      "Iniciadas A Fem.",
+      "Iniciadas B Fem.",
+      "Cadetes Fem.",
+      "Cadetes Masc.",
+      "Juvenis A Fem.",
+      "Juvenis B Fem.",
+      "Juvenis Masc.",
+      "Juniores A Fem.",
+      "Seniores Fem.",
+      "Seniores Masc.",
+      "Veteranos (+35 / +45 / Social)"
+    ];
+
+    const USUARIOS_AUTORIZADOS = {
+      "diogosendim": { pass: "FCA2026!Presidente", nome: "Diogo Sendim (Presidente)" },
+      "carlosmartins": { pass: "FCA2026!DirTecnico", nome: "Carlos Martins (Coordenador)" },
+      "hamiltonjunior": { pass: "327514", nome: "Hamilton Junior (Informática)" },
+      "pedropavezzi": { pass: "FCA2026!AdminPavezzi", nome: "Pedro Pavezzi (Informática)" }
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAi6xAyqxjunz8LlYV01D6c-Z_iHB1dZdo",
+      authDomain: "fcagestaoescalao.firebaseapp.com",
+      projectId: "fcagestaoescalao",
+      storageBucket: "fcagestaoescalao.firebasestorage.app",
+      messagingSenderId: "100421538069",
+      appId: "1:100421538069:web:f539d8ef32be94adc2d91c",
+      measurementId: "G-6JKS75YKZT"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    let epocaAtual = "2026/2027";
+    let listaTreinadoresGeral = [];
+    let treinadorIdEditando = null;
+    let adminTreinAutenticado = false;
+
+    async function inicializarPagina() {
+      try {
+        const cfg = await db.collection('config_sistema').doc('epoca').get();
+        if (cfg.exists && cfg.data().epocaAtual) {
+          epocaAtual = cfg.data().epocaAtual;
+          document.getElementById('header-epoca').innerText = epocaAtual;
+        }
+      } catch (e) {}
+
+      let listaEscaloes = [...ESCALOES_PADRAO];
+      try {
+        const snap = await db.collection('escaloes').orderBy('nome', 'asc').get();
+        if (!snap.empty) {
+          const doBanco = snap.docs.map(d => d.data().nome).filter(Boolean);
+          listaEscaloes = Array.from(new Set([...listaEscaloes, ...doBanco]));
+        }
+      } catch (e) {}
+
+      const container = document.getElementById('container-escaloes-checks');
+      container.innerHTML = listaEscaloes.map(esc => `
+        <label class="escalao-chip">
+          <input type="checkbox" name="escalaoDesignado" value="${esc}" class="accent-black">
+          <span>${esc}</span>
+        </label>
+      `).join('');
+    }
+
+    function mudarAbaTreinador(aba) {
+      const secCad = document.getElementById('sec-cadastro-treinador');
+      const secAdm = document.getElementById('sec-admin-treinadores');
+
+      if (aba === 'admin') {
+        secCad.classList.add('hidden');
+        secAdm.classList.remove('hidden');
+        if (adminTreinAutenticado) {
+          carregarTreinadoresAdmin();
+        }
+      } else {
+        secAdm.classList.add('hidden');
+        secCad.classList.remove('hidden');
+      }
+    }
+
+    function autenticarAdminTrein(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-trein-user').value.trim().toLowerCase();
+      const pass = document.getElementById('login-trein-pass').value;
+
+      if (USUARIOS_AUTORIZADOS[user] && USUARIOS_AUTORIZADOS[user].pass === pass) {
+        adminTreinAutenticado = true;
+        document.getElementById('admin-trein-login-box').classList.add('hidden');
+        document.getElementById('admin-trein-dashboard').classList.remove('hidden');
+        document.getElementById('badge-admin-trein').innerText = USUARIOS_AUTORIZADOS[user].nome;
+        carregarTreinadoresAdmin();
+      } else {
+        alert("Utilizador ou palavra-passe incorretos.");
+      }
+    }
+
+    function logoutAdminTrein() {
+      adminTreinAutenticado = false;
+      document.getElementById('admin-trein-login-box').classList.remove('hidden');
+      document.getElementById('admin-trein-dashboard').classList.add('hidden');
+      document.getElementById('login-trein-pass').value = '';
+    }
+
+    function mostrarErroDb(mensagem) {
+      const box = document.getElementById('aviso-erro-db');
+      const txt = document.getElementById('texto-erro-db');
+      txt.innerText = mensagem;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function esconderErroDb() {
+      document.getElementById('aviso-erro-db').classList.add('hidden');
+      document.getElementById('texto-erro-db').innerText = '';
+    }
+
+    async function guardarTreinador(e) {
+      e.preventDefault();
+      esconderErroDb();
+
+      const btn = document.getElementById('btn-guardar-treinador');
+      const txtBtn = document.getElementById('txt-btn-guardar');
+      btn.disabled = true;
+      txtBtn.innerText = "A guardar...";
+
+      const selecionados = Array.from(document.querySelectorAll('input[name="escalaoDesignado"]:checked'))
+        .map(el => el.value);
+
+      const dados = {
+        nome: document.getElementById('treinador-nome').value.trim(),
+        numeroFpv: document.getElementById('treinador-fpv').value.trim(),
+        telefone: document.getElementById('treinador-telefone').value.trim(),
+        email: document.getElementById('treinador-email').value.trim(),
+        dataNascimento: document.getElementById('treinador-nascimento').value,
+        funcaoEpoca: document.getElementById('treinador-funcao').value,
+        grauTecnico: document.getElementById('treinador-grau').value.trim(),
+        documentoTipo: document.getElementById('treinador-doc-tipo').value,
+        documentoNumero: document.getElementById('treinador-doc-numero').value.trim(),
+        documentoValidade: document.getElementById('treinador-doc-validade').value,
+        nif: document.getElementById('treinador-nif').value.trim(),
+        nacionalidade: document.getElementById('treinador-nacionalidade').value.trim(),
+        codigoPostal: document.getElementById('treinador-cp').value.trim(),
+        morada: document.getElementById('treinador-morada').value.trim(),
+        escaloesDesignados: selecionados,
+        escalaoPrincipal: selecionados[0] || '',
+        statusDesignacao: selecionados.length > 0 ? 'designado' : 'aguardando_designacao',
+        notas: document.getElementById('treinador-notas').value.trim(),
+        epocaAtual: epocaAtual,
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        if (treinadorIdEditando) {
+          await db.collection('treinadores').doc(treinadorIdEditando).update(dados);
+          dados.id = treinadorIdEditando;
+        } else {
+          dados.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
+          const ref = await db.collection('treinadores').add(dados);
+          dados.id = ref.id;
+        }
+
+        abrirFichaTreinadorComDados(dados);
+        limparFormulario();
+        if (adminTreinAutenticado) {
+          await carregarTreinadoresAdmin();
+        }
+      } catch (err) {
+        console.error("Erro Firestore ao guardar treinador:", err);
+        mostrarErroDb(`Erro ao gravar (${err.code || 'erro'}: ${err.message || err}).`);
+        alert("Erro ao guardar na base de dados.");
+      } finally {
+        btn.disabled = false;
+        txtBtn.innerText = treinadorIdEditando ? "Atualizar & Gerar Ficha em PDF" : "Guardar & Gerar Ficha em PDF";
+      }
+    }
+
+    function abrirFichaTreinadorComDados(t) {
+      const container = document.getElementById('conteudo-modal-ficha-treinador');
+      const escaloesTexto = Array.isArray(t.escaloesDesignados) && t.escaloesDesignados.length > 0
+        ? t.escaloesDesignados.join(', ')
+        : 'A aguardar designação';
+
+      container.innerHTML = `
+        <div class="pdf-header">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <img src="logo.png" class="w-12 h-12 sm:w-14 sm:h-14 object-contain" alt="FC Académicos">
+            <div>
+              <div class="text-[9px] sm:text-[10px] font-bold tracking-widest text-neutral-500 uppercase">FC ACADÉMICOS · ÉPOCA ${t.epocaAtual || epocaAtual}</div>
+              <h2 class="text-base sm:text-lg font-black text-black uppercase tracking-tight">Ficha de Cadastro de Treinador</h2>
+            </div>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-[9px] sm:text-[10px] font-extrabold text-neutral-500 block uppercase tracking-wider">Função</span>
+            <span class="text-xs sm:text-sm font-black text-black uppercase">${t.funcaoEpoca || '-'}</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="pdf-section-title">01 · Dados do Treinador & FPV</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="sm:col-span-2 md:col-span-3">
+              <div class="pdf-field-label">Nome Completo</div>
+              <div class="pdf-field-value text-sm sm:text-base">${t.nome || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">N.º Inscrição FPV</div>
+              <div class="pdf-field-value">${t.numeroFpv || 'Pendente'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Data de Nascimento</div>
+              <div class="pdf-field-value">${t.dataNascimento || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Grau / Habilitação</div>
+              <div class="pdf-field-value">${t.grauTecnico || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Contacto Telefónico</div>
+              <div class="pdf-field-value">${t.telefone || '-'}</div>
+            </div>
+            <div class="sm:col-span-2">
+              <div class="pdf-field-label">E-mail</div>
+              <div class="pdf-field-value">${t.email || '-'}</div>
+            </div>
+          </div>
+
+          <div class="pdf-section-title">02 · Identificação, Documentação & Morada</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+            <div>
+              <div class="pdf-field-label">Tipo de Documento</div>
+              <div class="pdf-field-value">${t.documentoTipo || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">N.º do Documento</div>
+              <div class="pdf-field-value">${t.documentoNumero || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Validade do Documento</div>
+              <div class="pdf-field-value">${t.documentoValidade || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">NIF</div>
+              <div class="pdf-field-value">${t.nif || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Nacionalidade</div>
+              <div class="pdf-field-value">${t.nacionalidade || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Código Postal</div>
+              <div class="pdf-field-value">${t.codigoPostal || '-'}</div>
+            </div>
+            <div class="sm:col-span-2">
+              <div class="pdf-field-label">Morada Completa</div>
+              <div class="pdf-field-value">${t.morada || '-'}</div>
+            </div>
+          </div>
+
+          <div class="pdf-section-title">03 · Escalões Designados & Observações</div>
+          <div class="grid grid-cols-1 gap-2.5 sm:gap-3">
+            <div>
+              <div class="pdf-field-label">Escalões Designados</div>
+              <div class="pdf-field-value">${escaloesTexto}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Observações Internas</div>
+              <div class="pdf-field-value">${t.notas || '-'}</div>
+            </div>
+          </div>
+
+          <div class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-neutral-300 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-center text-[10px] text-neutral-600">
+            <div>
+              <div class="border-b border-neutral-400 mb-1 h-8"></div>
+              <span>Assinatura do Treinador</span>
+            </div>
+            <div>
+              <div class="border-b border-neutral-400 mb-1 h-8"></div>
+              <span>Validação FC Académicos</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-export-trein-pdf').onclick = function() {
+        gerarPDFTreinador('conteudo-modal-ficha-treinador', t.nome);
+      };
+      document.getElementById('modal-ficha-treinador').classList.remove('hidden');
+    }
+
+    function abrirFichaTreinadorPorId(id) {
+      const t = listaTreinadoresGeral.find(item => item.id === id);
+      if (t) abrirFichaTreinadorComDados(t);
+    }
+
+    function fecharModalTreinador() {
+      document.getElementById('modal-ficha-treinador').classList.add('hidden');
+    }
+
+    async function carregarTreinadoresAdmin() {
+      const tbody = document.getElementById('tbody-treinadores-admin');
+      tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-500">A carregar treinadores...</td></tr>';
+
+      try {
+        const snap = await db.collection('treinadores').orderBy('nome', 'asc').get();
+        listaTreinadoresGeral = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderizarTabelaTreinadores();
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-black font-semibold">Erro ao carregar treinadores.</td></tr>';
+      }
+    }
+
+    function renderizarTabelaTreinadores() {
+      const texto = (document.getElementById('filtro-trein-texto')?.value || '').toLowerCase().trim();
+      const funcaoFiltro = document.getElementById('filtro-trein-funcao')?.value || '';
+
+      const filtrados = listaTreinadoresGeral.filter(t => {
+        const matchTexto = !texto ||
+          (t.nome && t.nome.toLowerCase().includes(texto)) ||
+          (t.numeroFpv && t.numeroFpv.toLowerCase().includes(texto)) ||
+          (t.documentoNumero && t.documentoNumero.toLowerCase().includes(texto)) ||
+          (t.nif && t.nif.toLowerCase().includes(texto));
+
+        const matchFuncao = !funcaoFiltro || t.funcaoEpoca === funcaoFiltro;
+        return matchTexto && matchFuncao;
+      });
+
+      document.getElementById('total-treinadores-admin').innerText = `Total de treinadores: ${filtrados.length}`;
+      const tbody = document.getElementById('tbody-treinadores-admin');
+      tbody.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-500">Nenhum treinador encontrado.</td></tr>';
+        return;
+      }
+
+      filtrados.forEach(t => {
+        const listaEsc = Array.isArray(t.escaloesDesignados) ? t.escaloesDesignados : [];
+        const escHtml = listaEsc.length > 0
+          ? listaEsc.map(e => `<span class="inline-block bg-neutral-200 text-black text-[11px] font-semibold px-2 py-0.5 rounded mr-1 mb-1">${e}</span>`).join('')
+          : `<span class="text-neutral-400 italic text-xs">A aguardar designação</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-black whitespace-nowrap">${t.nome || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${t.numeroFpv || '<span class="text-neutral-400 italic">Pendente</span>'}</td>
+          <td class="p-3 whitespace-nowrap">${t.funcaoEpoca || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${t.documentoTipo || 'Doc'}: ${t.documentoNumero || '-'}</td>
+          <td class="p-3 min-w-[180px]">${escHtml}</td>
+          <td class="p-3 whitespace-nowrap">${t.telefone || '-'}</td>
+          <td class="p-3 no-print text-center whitespace-nowrap">
+            <div class="flex justify-center gap-3">
+              <button onclick="editarTreinador('${t.id}')" class="text-xs font-bold underline text-black">Editar</button>
+              <button onclick="abrirFichaTreinadorPorId('${t.id}')" class="text-xs font-bold underline text-neutral-700 hover:text-black">Ficha / PDF</button>
+              <button onclick="apagarTreinador('${t.id}')" class="text-xs font-bold underline text-neutral-500 hover:text-black">Apagar</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editarTreinador(id) {
+      const t = listaTreinadoresGeral.find(item => item.id === id);
+      if (!t) return;
+
+      treinadorIdEditando = id;
+      document.getElementById('treinador-nome').value = t.nome || '';
+      document.getElementById('treinador-fpv').value = t.numeroFpv || '';
+      document.getElementById('treinador-telefone').value = t.telefone || '';
+      document.getElementById('treinador-email').value = t.email || '';
+      document.getElementById('treinador-nascimento').value = t.dataNascimento || '';
+      document.getElementById('treinador-funcao').value = t.funcaoEpoca || 'Treinador Principal';
+      document.getElementById('treinador-grau').value = t.grauTecnico || '';
+      document.getElementById('treinador-doc-tipo').value = t.documentoTipo || 'Cartão de Cidadão';
+      document.getElementById('treinador-doc-numero').value = t.documentoNumero || '';
+      document.getElementById('treinador-doc-validade').value = t.documentoValidade || '';
+      document.getElementById('treinador-nif').value = t.nif || '';
+      document.getElementById('treinador-nacionalidade').value = t.nacionalidade || '';
+      document.getElementById('treinador-cp').value = t.codigoPostal || '';
+      document.getElementById('treinador-morada').value = t.morada || '';
+      document.getElementById('treinador-notas').value = t.notas || '';
+
+      const marcados = new Set(Array.isArray(t.escaloesDesignados) ? t.escaloesDesignados : []);
+      document.querySelectorAll('input[name="escalaoDesignado"]').forEach(cb => {
+        cb.checked = marcados.has(cb.value);
+      });
+
+      document.getElementById('banner-edicao-treinador').classList.remove('hidden');
+      document.getElementById('nome-treinador-editando').innerText = t.nome || '';
+      document.getElementById('txt-btn-guardar').innerText = 'Atualizar & Gerar Ficha em PDF';
+
+      mudarAbaTreinador('cadastro');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelarEdicaoTreinador() {
+      limparFormulario();
+    }
+
+    async function apagarTreinador(id) {
+      if (!confirm("Confirma a remoção permanente deste treinador?")) return;
+      try {
+        await db.collection('treinadores').doc(id).delete();
+        await carregarTreinadoresAdmin();
+      } catch (err) {
+        alert("Erro ao apagar treinador.");
+      }
+    }
+
+    function limparFormulario() {
+      esconderErroDb();
+      document.getElementById('form-treinador').reset();
+      treinadorIdEditando = null;
+      document.getElementById('banner-edicao-treinador').classList.add('hidden');
+      document.getElementById('txt-btn-guardar').innerText = "Guardar & Gerar Ficha em PDF";
+    }
+
+    function gerarPDFTreinador(elementId, nomeTreinador) {
+      const element = document.getElementById(elementId);
+      const containerCard = document.getElementById('modal-trein-container-card');
+      const nomeFinal = nomeTreinador || 'Treinador';
+
+      if (containerCard) {
+        containerCard.style.maxHeight = 'none';
+        containerCard.style.overflow = 'visible';
+      }
+
+      const opt = {
+        margin: [6, 6, 6, 6],
+        filename: `Ficha_Treinador_${nomeFinal.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        if (containerCard) {
+          containerCard.style.maxHeight = '92vh';
+          containerCard.style.overflowY = 'auto';
+        }
+      });
+    }
+
+    inicializarPagina();
+  </script>
+</body>
+</html>
