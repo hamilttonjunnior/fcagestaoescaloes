@@ -6,7 +6,7 @@
 
   <title>FC Académicos · Gestão de Escalões</title>
   <meta name="title" content="FC Académicos · Gestão de Escalões">
-  <meta name="description" content="Painel de gestão de atletas, treinadores, escalões e controlo de EMD do FC Académicos.">
+  <meta name="description" content="Painel de gestão de atletas, treinadores, escalões, polos e controlo de EMD do FC Académicos.">
 
   <link rel="icon" type="image/png" href="logo.png">
 
@@ -158,7 +158,7 @@
             Gestão de Escalões & Coordenação
           </h1>
           <p class="text-xs text-neutral-400 mt-1">
-            Alocação e movimentação de atletas, equipa técnica (FPV), controlo de EMD por época e estrutura de escalões.
+            Alocação e movimentação de atletas, equipa técnica (FPV), controlo de EMD por época, polos e estrutura de escalões.
           </p>
         </div>
       </div>
@@ -382,50 +382,91 @@
         </section>
 
         <!-- ABA 4: ESCALÕES & POLOS -->
-        <section id="sec-escaloes" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200">
-          <div class="pb-4 mb-5 border-b border-neutral-200 no-print">
-            <h2 class="text-lg sm:text-xl font-extrabold text-black">Gestão de Escalões e Polos (Gonçalo Nunes / Manhente)</h2>
-            <p class="text-xs text-neutral-500 mt-0.5">
-              Identifique cada escalão com o seu polo de origem para facilitar a logística de pavilhões e horários.
-            </p>
+        <section id="sec-escaloes" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200 space-y-8">
+
+          <!-- BLOCO POLOS -->
+          <div class="space-y-4">
+            <div class="pb-3 border-b border-neutral-200 no-print">
+              <h2 class="text-lg sm:text-xl font-extrabold text-black">Gestão de Polos</h2>
+              <p class="text-xs text-neutral-500 mt-0.5">
+                Adicione, renomeie ou remova polos de treino (ex.: Gonçalo Nunes, Manhente, Alcaides Farias).
+              </p>
+            </div>
+
+            <form onsubmit="salvarPolo(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
+              <div class="sm:col-span-2">
+                <label class="label-title" id="label-form-polo">NOME DO POLO</label>
+                <input type="text" id="input-nome-polo" required placeholder="Ex.: Gonçalo Nunes, Manhente ou Alcaides Farias" class="form-input-clean">
+              </div>
+              <div class="flex items-end gap-2">
+                <button type="submit" id="btn-salvar-polo" class="flex-1 bg-black hover:bg-neutral-800 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition">
+                  Adicionar Polo
+                </button>
+                <button type="button" id="btn-cancelar-polo" onclick="cancelarEdicaoPolo()" class="hidden bg-neutral-200 hover:bg-neutral-300 text-black text-xs font-bold py-2.5 px-3 rounded-lg transition">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+
+            <div class="overflow-x-auto border border-neutral-200 rounded-xl">
+              <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+                <thead>
+                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                    <th class="p-3">Polo</th>
+                    <th class="p-3 text-center">Escalões Ligados</th>
+                    <th class="p-3 text-center no-print">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-polos" class="divide-y divide-neutral-200 text-neutral-900"></tbody>
+              </table>
+            </div>
           </div>
 
-          <form onsubmit="salvarEscalao(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
-            <div class="sm:col-span-2">
-              <label class="label-title" id="label-form-escalao">NOVO ESCALÃO</label>
-              <input type="text" id="input-nome-escalao" required placeholder="Ex.: Juvenis B Fem. ou Sub-21" class="form-input-clean">
+          <!-- BLOCO ESCALÕES -->
+          <div class="space-y-4 pt-2">
+            <div class="pb-3 border-b border-neutral-200 no-print">
+              <h2 class="text-lg sm:text-xl font-extrabold text-black">Gestão de Escalões</h2>
+              <p class="text-xs text-neutral-500 mt-0.5">
+                Crie, edite ou remova escalões sem duplicatas e associe cada um ao respetivo polo.
+              </p>
             </div>
-            <div>
-              <label class="label-title">POLO DE REFERÊNCIA</label>
-              <select id="input-polo-escalao" class="form-input-clean">
-                <option value="Gonçalo Nunes">Gonçalo Nunes</option>
-                <option value="Manhente">Manhente</option>
-                <option value="Geral / A definir">Geral / A definir</option>
-              </select>
-            </div>
-            <div class="flex items-end gap-2">
-              <button type="submit" id="btn-salvar-escalao" class="flex-1 bg-black hover:bg-neutral-800 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition">
-                Adicionar
-              </button>
-              <button type="button" id="btn-cancelar-escalao" onclick="cancelarEdicaoEscalao()" class="hidden bg-neutral-200 hover:bg-neutral-300 text-black text-xs font-bold py-2.5 px-3 rounded-lg transition">
-                Cancelar
-              </button>
-            </div>
-          </form>
 
-          <div class="overflow-x-auto border border-neutral-200 rounded-xl">
-            <table class="min-w-full text-left border-collapse text-xs md:text-sm">
-              <thead>
-                <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
-                  <th class="p-3">Nome do Escalão</th>
-                  <th class="p-3">Polo</th>
-                  <th class="p-3 text-center">Atletas Alocados</th>
-                  <th class="p-3 text-center no-print">Ações</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-escaloes" class="divide-y divide-neutral-200 text-neutral-900"></tbody>
-            </table>
+            <form onsubmit="salvarEscalao(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
+              <div class="sm:col-span-2">
+                <label class="label-title" id="label-form-escalao">NOVO ESCALÃO</label>
+                <input type="text" id="input-nome-escalao" required placeholder="Ex.: Minis B ou Juvenis B Fem." class="form-input-clean">
+              </div>
+              <div>
+                <label class="label-title">POLO DE REFERÊNCIA</label>
+                <select id="input-polo-escalao" class="form-input-clean">
+                  <option value="">Sem polo</option>
+                </select>
+              </div>
+              <div class="flex items-end gap-2">
+                <button type="submit" id="btn-salvar-escalao" class="flex-1 bg-black hover:bg-neutral-800 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition">
+                  Adicionar
+                </button>
+                <button type="button" id="btn-cancelar-escalao" onclick="cancelarEdicaoEscalao()" class="hidden bg-neutral-200 hover:bg-neutral-300 text-black text-xs font-bold py-2.5 px-3 rounded-lg transition">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+
+            <div class="overflow-x-auto border border-neutral-200 rounded-xl">
+              <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+                <thead>
+                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                    <th class="p-3">Nome do Escalão</th>
+                    <th class="p-3">Polo</th>
+                    <th class="p-3 text-center">Atletas Alocados</th>
+                    <th class="p-3 text-center no-print">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-escaloes" class="divide-y divide-neutral-200 text-neutral-900"></tbody>
+              </table>
+            </div>
           </div>
+
         </section>
 
       </div>
@@ -587,9 +628,15 @@
     const EPOCA_PADRAO = "2026/2027";
     let epocaAtual = EPOCA_PADRAO;
 
+    const POLOS_INICIAIS = [
+      "Gonçalo Nunes",
+      "Manhente",
+      "Alcaides Farias"
+    ];
+
     const ESCALOES_INICIAIS = [
       { nome: "Minis A", polo: "Gonçalo Nunes" },
-      { nome: "Minis B", polo: "Gonçalo Nunes" },
+      { nome: "Minis B", polo: "Manhente" },
       { nome: "Minis A/B (Manhente)", polo: "Manhente" },
       { nome: "Infantis A Fem.", polo: "Gonçalo Nunes" },
       { nome: "Infantis B Fem.", polo: "Gonçalo Nunes" },
@@ -631,9 +678,19 @@
     let atletas = [];
     let treinadores = [];
     let escaloes = [];
+    let polos = [];
     let atletaEmEdicaoId = null;
     let treinadorEmEdicaoId = null;
     let escalaoEmEdicaoId = null;
+    let poloEmEdicaoId = null;
+
+    function normalizarTexto(str) {
+      return (str || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function chaveComparacao(str) {
+      return normalizarTexto(str).toLowerCase();
+    }
 
     function autenticarCoord(e) {
       e.preventDefault();
@@ -666,11 +723,12 @@
     }
 
     function obterPoloEscalao(nomeEscalao) {
-      if (!nomeEscalao) return '';
-      const encontrado = escaloes.find(e => e.nome === nomeEscalao);
-      if (encontrado && encontrado.polo) return encontrado.polo;
-      if (nomeEscalao.toLowerCase().includes('manhente')) return 'Manhente';
-      return 'Gonçalo Nunes';
+      if (!nomeEscalao) return 'Sem polo';
+      const encontrado = escaloes.find(e => chaveComparacao(e.nome) === chaveComparacao(nomeEscalao));
+      if (encontrado && normalizarTexto(encontrado.polo)) {
+        return normalizarTexto(encontrado.polo);
+      }
+      return 'Sem polo';
     }
 
     function calcularIdade(dataNasc) {
@@ -698,6 +756,22 @@
       document.getElementById('header-epoca').innerText = epocaAtual;
     }
 
+    async function garantirPolosIniciais() {
+      const snap = await db.collection('polos').get();
+      if (snap.empty) {
+        const batch = db.batch();
+        POLOS_INICIAIS.forEach((nomePolo, idx) => {
+          const ref = db.collection('polos').doc();
+          batch.set(ref, {
+            nome: nomePolo,
+            ordem: idx + 1,
+            criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+        await batch.commit();
+      }
+    }
+
     async function garantirEscaloesIniciais() {
       const snap = await db.collection('escaloes').get();
       if (snap.empty) {
@@ -717,14 +791,17 @@
 
     async function recarregarTudo() {
       await carregarEpocaConfig();
+      await garantirPolosIniciais();
       await garantirEscaloesIniciais();
 
-      const [snapEsc, snapTrein, snapAtl] = await Promise.all([
+      const [snapPolos, snapEsc, snapTrein, snapAtl] = await Promise.all([
+        db.collection('polos').orderBy('nome', 'asc').get(),
         db.collection('escaloes').orderBy('nome', 'asc').get(),
         db.collection('treinadores').orderBy('nome', 'asc').get(),
         db.collection('atletas').orderBy('criadoEm', 'desc').get()
       ]);
 
+      polos = snapPolos.docs.map(d => ({ id: d.id, ...d.data() }));
       escaloes = snapEsc.docs.map(d => ({ id: d.id, ...d.data() }));
       treinadores = snapTrein.docs.map(d => ({ id: d.id, ...d.data() }));
       atletas = snapAtl.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -734,6 +811,7 @@
       renderizarAtletas();
       renderizarTreinadores();
       renderizarEMD();
+      renderizarTabelaPolos();
       renderizarTabelaEscaloes();
     }
 
@@ -750,7 +828,7 @@
       const selectAlocar = document.getElementById('select-alocar-escalao');
       selectAlocar.innerHTML = `
         <option value="">Aguardando Escalão</option>
-        ${escaloes.map(e => `<option value="${e.nome}">${e.nome} · Polo ${obterPoloEscalao(e.nome)}</option>`).join('')}
+        ${escaloes.map(e => `<option value="${e.nome}">${e.nome} · ${obterPoloEscalao(e.nome)}</option>`).join('')}
       `;
 
       const selectTrein = document.getElementById('select-alocar-treinador');
@@ -758,6 +836,15 @@
         <option value="">A definir</option>
         ${treinadores.map(t => `<option value="${t.id}">${t.nome}${t.numeroFpv ? ` (FPV: ${t.numeroFpv})` : ''}</option>`).join('')}
       `;
+
+      const selectPoloEsc = document.getElementById('input-polo-escalao');
+      const valorPoloAtual = selectPoloEsc.value;
+      selectPoloEsc.innerHTML =
+        `<option value="">Sem polo</option>` +
+        polos.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
+      if (valorPoloAtual && polos.some(p => p.nome === valorPoloAtual)) {
+        selectPoloEsc.value = valorPoloAtual;
+      }
     }
 
     function atualizarKPIs() {
@@ -1007,7 +1094,8 @@
       const gridResumo = document.getElementById('grid-resumo-emd');
       const tbodyPend = document.getElementById('tbody-emd-pendentes');
 
-      const grupos = [...escaloes.map(e => e.nome)];
+      const nomesUnicos = Array.from(new Set(escaloes.map(e => e.nome).filter(Boolean)));
+      const grupos = [...nomesUnicos];
       if (atletas.some(a => !a.escalao)) {
         grupos.push("Aguardando Escalão");
       }
@@ -1018,7 +1106,7 @@
         const treinadoresGrupo = treinadores
           .filter(t => Array.isArray(t.escaloesDesignados) && t.escaloesDesignados.includes(nomeGrupo))
           .map(t => t.nome);
-        const poloInfo = nomeGrupo === "Aguardando Escalão" ? "" : ` · Polo ${obterPoloEscalao(nomeGrupo)}`;
+        const poloInfo = nomeGrupo === "Aguardando Escalão" ? "" : ` · ${obterPoloEscalao(nomeGrupo)}`;
 
         return `
           <div class="border border-neutral-200 rounded-xl p-4 bg-neutral-50">
@@ -1118,6 +1206,110 @@
       }
     }
 
+    /* ================= POLOS ================= */
+    function renderizarTabelaPolos() {
+      const tbody = document.getElementById('tbody-polos');
+      tbody.innerHTML = '';
+
+      if (polos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-neutral-500">Nenhum polo registado.</td></tr>';
+        return;
+      }
+
+      polos.forEach(polo => {
+        const qtdEsc = escaloes.filter(e => chaveComparacao(e.polo) === chaveComparacao(polo.nome)).length;
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-black">${polo.nome}</td>
+          <td class="p-3 text-center">${qtdEsc}</td>
+          <td class="p-3 text-center whitespace-nowrap no-print">
+            <div class="flex justify-center gap-3">
+              <button onclick="editarPolo('${polo.id}')" class="text-xs font-bold underline text-black">Editar</button>
+              <button onclick="apagarPolo('${polo.id}', '${polo.nome.replace(/'/g, "\\'")}', ${qtdEsc})" class="text-xs font-bold underline text-neutral-600 hover:text-black">Apagar</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editarPolo(id) {
+      const p = polos.find(item => item.id === id);
+      if (!p) return;
+      poloEmEdicaoId = id;
+      document.getElementById('label-form-polo').innerText = "EDITAR POLO";
+      document.getElementById('input-nome-polo').value = p.nome;
+      document.getElementById('btn-salvar-polo').innerText = "Guardar Polo";
+      document.getElementById('btn-cancelar-polo').classList.remove('hidden');
+    }
+
+    function cancelarEdicaoPolo() {
+      poloEmEdicaoId = null;
+      document.getElementById('label-form-polo').innerText = "NOME DO POLO";
+      document.getElementById('input-nome-polo').value = '';
+      document.getElementById('btn-salvar-polo').innerText = "Adicionar Polo";
+      document.getElementById('btn-cancelar-polo').classList.add('hidden');
+    }
+
+    async function salvarPolo(e) {
+      e.preventDefault();
+      const nomeLimpo = normalizarTexto(document.getElementById('input-nome-polo').value);
+      if (!nomeLimpo) return;
+
+      const duplicado = polos.some(p =>
+        p.id !== poloEmEdicaoId && chaveComparacao(p.nome) === chaveComparacao(nomeLimpo)
+      );
+      if (duplicado) {
+        alert(`Já existe um polo registado como "${nomeLimpo}".`);
+        return;
+      }
+
+      try {
+        if (poloEmEdicaoId) {
+          const antigo = polos.find(item => item.id === poloEmEdicaoId);
+          await db.collection('polos').doc(poloEmEdicaoId).update({ nome: nomeLimpo });
+
+          if (antigo && chaveComparacao(antigo.nome) !== chaveComparacao(nomeLimpo)) {
+            const batch = db.batch();
+            escaloes
+              .filter(esc => chaveComparacao(esc.polo) === chaveComparacao(antigo.nome))
+              .forEach(esc => {
+                batch.update(db.collection('escaloes').doc(esc.id), { polo: nomeLimpo });
+              });
+            await batch.commit();
+          }
+          cancelarEdicaoPolo();
+        } else {
+          await db.collection('polos').add({
+            nome: nomeLimpo,
+            criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          document.getElementById('input-nome-polo').value = '';
+        }
+        await recarregarTudo();
+      } catch (err) {
+        alert("Erro ao guardar polo.");
+      }
+    }
+
+    async function apagarPolo(id, nome, qtdEscaloes) {
+      if (qtdEscaloes > 0) {
+        alert(`Existem ${qtdEscaloes} escalão(ões) associado(s) ao polo "${nome}". Altere o polo desses escalões antes de apagar.`);
+        return;
+      }
+      if (confirm(`Confirma a remoção do polo "${nome}"?`)) {
+        try {
+          await db.collection('polos').doc(id).delete();
+          if (poloEmEdicaoId === id) cancelarEdicaoPolo();
+          await recarregarTudo();
+        } catch (err) {
+          alert("Erro ao apagar polo.");
+        }
+      }
+    }
+
+    /* ================= ESCALÕES ================= */
     function renderizarTabelaEscaloes() {
       const tbody = document.getElementById('tbody-escaloes');
       tbody.innerHTML = '';
@@ -1128,7 +1320,7 @@
       }
 
       escaloes.forEach(esc => {
-        const qtd = atletas.filter(a => a.escalao === esc.nome).length;
+        const qtd = atletas.filter(a => chaveComparacao(a.escalao) === chaveComparacao(esc.nome)).length;
         const polo = obterPoloEscalao(esc.nome);
         const tr = document.createElement('tr');
         tr.className = "hover:bg-neutral-50";
@@ -1153,7 +1345,7 @@
       escalaoEmEdicaoId = id;
       document.getElementById('label-form-escalao').innerText = "EDITAR ESCALÃO";
       document.getElementById('input-nome-escalao').value = esc.nome;
-      document.getElementById('input-polo-escalao').value = obterPoloEscalao(esc.nome);
+      document.getElementById('input-polo-escalao').value = esc.polo || '';
       document.getElementById('btn-salvar-escalao').innerText = "Guardar Alterações";
       document.getElementById('btn-cancelar-escalao').classList.remove('hidden');
     }
@@ -1162,16 +1354,24 @@
       escalaoEmEdicaoId = null;
       document.getElementById('label-form-escalao').innerText = "NOVO ESCALÃO";
       document.getElementById('input-nome-escalao').value = '';
-      document.getElementById('input-polo-escalao').value = 'Gonçalo Nunes';
+      document.getElementById('input-polo-escalao').value = '';
       document.getElementById('btn-salvar-escalao').innerText = "Adicionar";
       document.getElementById('btn-cancelar-escalao').classList.add('hidden');
     }
 
     async function salvarEscalao(e) {
       e.preventDefault();
-      const nomeNovo = document.getElementById('input-nome-escalao').value.trim();
-      const poloNovo = document.getElementById('input-polo-escalao').value;
+      const nomeNovo = normalizarTexto(document.getElementById('input-nome-escalao').value);
+      const poloNovo = normalizarTexto(document.getElementById('input-polo-escalao').value);
       if (!nomeNovo) return;
+
+      const duplicado = escaloes.some(item =>
+        item.id !== escalaoEmEdicaoId && chaveComparacao(item.nome) === chaveComparacao(nomeNovo)
+      );
+      if (duplicado) {
+        alert(`Já existe um escalão registado como "${nomeNovo}".`);
+        return;
+      }
 
       try {
         if (escalaoEmEdicaoId) {
@@ -1205,7 +1405,7 @@
             criadoEm: firebase.firestore.FieldValue.serverTimestamp()
           });
           document.getElementById('input-nome-escalao').value = '';
-          document.getElementById('input-polo-escalao').value = 'Gonçalo Nunes';
+          document.getElementById('input-polo-escalao').value = '';
         }
         await recarregarTudo();
       } catch (err) {
@@ -1221,6 +1421,7 @@
       if (confirm(`Confirma a remoção do escalão "${nome}"?`)) {
         try {
           await db.collection('escaloes').doc(id).delete();
+          if (escalaoEmEdicaoId === id) cancelarEdicaoEscalao();
           await recarregarTudo();
         } catch (err) {
           alert("Erro ao apagar escalão.");
