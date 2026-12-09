@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FC Académicos · Distribuição de Pavilhões</title>
+  <meta name="title" content="FC Académicos · Distribuição de Pavilhões">
+  <meta name="description" content="Distribuição de treinos por pavilhão, quadras (Quadra 1, 2 e 3), dias da semana e horários do FC Académicos.">
+
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      background-color: #111111;
+      color: #171717;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .label-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #404040;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .form-input-clean {
+      width: 100%;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      color: #000000;
+      background-color: #fafafa;
+      outline: none;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .form-input-clean:focus {
+      background-color: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .view-btn {
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #d4d4d4;
+      background-color: #ffffff;
+      color: #262626;
+      transition: all 0.15s ease-in-out;
+      white-space: nowrap;
+    }
+
+    .view-btn:hover {
+      background-color: #f5f5f5;
+      border-color: #000000;
+    }
+
+    .view-btn.active {
+      background-color: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#111111]">
+
+  <!-- CABEÇALHO -->
+  <header class="bg-black text-white py-6 md:py-7 px-4 sm:px-6 md:px-10 border-b border-neutral-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">
+            FC ACADÉMICOS · ÉPOCA <span id="header-epoca">2026/2027</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+            Distribuição de Pavilhões & Quadras
+          </h1>
+          <p class="text-xs text-neutral-400 mt-1">
+            Organização de treinos por pavilhão, quadras (Quadra 1, Quadra 2 e Quadra 3), dias da semana e horários.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+        <a href="index.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Gestão & Coordenação
+        </a>
+        <a href="consulta-distribuicao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Consulta Distribuição
+        </a>
+        <a href="mapa-pavilhoes.html" class="px-3.5 py-2 rounded-lg border border-white bg-white text-black text-xs font-bold hover:bg-neutral-200 transition">
+          Mapa Pavilhões (PDF)
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 py-6 sm:py-8 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <!-- BARRA DE CONTROLO E VISTA -->
+      <div class="bg-white p-4 rounded-2xl border border-neutral-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 no-print">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="mudarVista('mapa')" id="btn-vista-mapa" class="view-btn active">
+            Mapa das Quadras (1 · 2 · 3)
+          </button>
+          <button onclick="mudarVista('tabela')" id="btn-vista-tabela" class="view-btn">
+            Vista de Lista
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+          <button onclick="abrirModalSessao()" class="px-4 py-2 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-bold transition">
+            + Alocar Quadra
+          </button>
+          <button onclick="exportarPdfMapa()" class="px-3.5 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-xs font-bold text-black transition">
+            Exportar PDF
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-xs font-bold text-black transition">
+            Imprimir
+          </button>
+        </div>
+      </div>
+
+      <!-- FILTROS E LEGENDA DE CORES POR PAVILHÃO -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 space-y-4 no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="label-title">PAVILHÃO / POLO</label>
+            <select id="filtro-pavilhao" onchange="renderizarTudo()" class="form-input-clean">
+              <option value="">Todos os pavilhões</option>
+            </select>
+          </div>
+          <div>
+            <label class="label-title">DIA DA SEMANA</label>
+            <select id="filtro-dia" onchange="renderizarTudo()" class="form-input-clean">
+              <option value="">Todos os dias</option>
+              <option value="Segunda-feira">Segunda-feira</option>
+              <option value="Terça-feira">Terça-feira</option>
+              <option value="Quarta-feira">Quarta-feira</option>
+              <option value="Quinta-feira">Quinta-feira</option>
+              <option value="Sexta-feira">Sexta-feira</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </div>
+          <div>
+            <label class="label-title">ESCALÃO / TREINADOR</label>
+            <input type="text" id="filtro-texto" onkeyup="renderizarTudo()" placeholder="Ex.: Juvenis B, Minis, Carlos..." class="form-input-clean">
+          </div>
+          <div class="flex items-end">
+            <button onclick="limparFiltros()" class="w-full px-3.5 py-2 rounded-lg border border-neutral-300 bg-neutral-50 hover:bg-neutral-100 text-xs font-bold text-neutral-800 transition">
+              Limpar Filtros
+            </button>
+          </div>
+        </div>
+
+        <div id="legenda-pavilhoes" class="flex flex-wrap items-center gap-2 pt-2 border-t border-neutral-100 text-xs"></div>
+      </div>
+
+      <!-- ÁREA EXPORTÁVEL / IMPRIMÍVEL -->
+      <div id="area-distribuicao" class="print-card space-y-6">
+
+        <!-- VISTA 1: MAPA VISUAL POR PAVILHÃO E QUADRAS (QUADRA 1, QUADRA 2, QUADRA 3) -->
+        <section id="vista-mapa" class="space-y-6"></section>
+
+        <!-- VISTA 2: LISTA / TABELA -->
+        <section id="vista-tabela" class="hidden bg-white p-4 sm:p-6 rounded-2xl border border-neutral-200">
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+              <thead>
+                <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                  <th class="p-3 whitespace-nowrap">Pavilhão</th>
+                  <th class="p-3 whitespace-nowrap">Quadra</th>
+                  <th class="p-3 whitespace-nowrap">Dia</th>
+                  <th class="p-3 whitespace-nowrap">Horário</th>
+                  <th class="p-3 whitespace-nowrap">Escalão</th>
+                  <th class="p-3 whitespace-nowrap">Treinador</th>
+                  <th class="p-3 whitespace-nowrap">Observações</th>
+                  <th class="p-3 text-center whitespace-nowrap no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-distribuicao" class="divide-y divide-neutral-200 text-neutral-900"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL ALOCAR / EDITAR SESSÃO EM QUADRA -->
+  <div id="modal-sessao" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-neutral-300 shadow-2xl space-y-4">
+      <div class="flex justify-between items-start border-b border-neutral-200 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Ocupação de Quadra</span>
+          <h3 id="modal-sessao-titulo" class="text-lg font-extrabold text-black">Nova Alocação em Quadra</h3>
+        </div>
+        <button onclick="fecharModalSessao()" class="text-neutral-500 hover:text-black text-2xl leading-none">&times;</button>
+      </div>
+
+      <form onsubmit="salvarSessao(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="label-title">PAVILHÃO</label>
+            <select id="input-sessao-pavilhao" required class="form-input-clean"></select>
+          </div>
+          <div>
+            <label class="label-title">QUADRA</label>
+            <select id="input-sessao-quadra" required class="form-input-clean">
+              <option value="Quadra 1">Quadra 1</option>
+              <option value="Quadra 2">Quadra 2</option>
+              <option value="Quadra 3">Quadra 3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="label-title">DIA DA SEMANA</label>
+            <select id="input-sessao-dia" required class="form-input-clean">
+              <option value="Segunda-feira">Segunda-feira</option>
+              <option value="Terça-feira">Terça-feira</option>
+              <option value="Quarta-feira">Quarta-feira</option>
+              <option value="Quinta-feira">Quinta-feira</option>
+              <option value="Sexta-feira">Sexta-feira</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </div>
+          <div>
+            <label class="label-title">INÍCIO</label>
+            <input type="time" id="input-sessao-inicio" required class="form-input-clean">
+          </div>
+          <div>
+            <label class="label-title">FIM</label>
+            <input type="time" id="input-sessao-fim" required class="form-input-clean">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="label-title">ESCALÃO</label>
+            <input type="text" id="input-sessao-escalao" list="lista-escaloes-sugeridos" required placeholder="Ex.: Juvenis B Fem." class="form-input-clean">
+            <datalist id="lista-escaloes-sugeridos"></datalist>
+          </div>
+          <div>
+            <label class="label-title">TREINADOR</label>
+            <input type="text" id="input-sessao-treinador" list="lista-treinadores-sugeridos" placeholder="Ex.: Hamilton Junior" class="form-input-clean">
+            <datalist id="lista-treinadores-sugeridos"></datalist>
+          </div>
+        </div>
+
+        <div>
+          <label class="label-title">OBSERVAÇÕES / TIPO DE SESSÃO</label>
+          <input type="text" id="input-sessao-obs" placeholder="Ex.: Treino completo, Torneio, Jogo amigável..." class="form-input-clean">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-neutral-200">
+          <button type="button" onclick="fecharModalSessao()" class="px-4 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold border border-neutral-300">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-bold">
+            Guardar na Quadra
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAi6xAyqxjunz8LlYV01D6c-Z_iHB1dZdo",
+      authDomain: "fcagestaoescalao.firebaseapp.com",
+      projectId: "fcagestaoescalao",
+      storageBucket: "fcagestaoescalao.firebasestorage.app",
+      messagingSenderId: "100421538069",
+      appId: "1:100421538069:web:f539d8ef32be94adc2d91c",
+      measurementId: "G-6JKS75YKZT"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    const PAVILHOES_PADRAO = [
+      { nome: "Gonçalo Nunes", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] },
+      { nome: "Alcaides Farias", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] },
+      { nome: "Manhente", quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] }
+    ];
+
+    const TEMAS_PAVILHAO = [
+      {
+        headerBg: "bg-sky-950 text-white",
+        borderCard: "border-sky-300",
+        softBg: "bg-sky-50/70",
+        badge: "bg-sky-100 text-sky-950 border border-sky-300",
+        quadraHeader: "bg-sky-900 text-white"
+      },
+      {
+        headerBg: "bg-amber-950 text-white",
+        borderCard: "border-amber-300",
+        softBg: "bg-amber-50/70",
+        badge: "bg-amber-100 text-amber-950 border border-amber-300",
+        quadraHeader: "bg-amber-900 text-white"
+      },
+      {
+        headerBg: "bg-emerald-950 text-white",
+        borderCard: "border-emerald-300",
+        softBg: "bg-emerald-50/70",
+        badge: "bg-emerald-100 text-emerald-950 border border-emerald-300",
+        quadraHeader: "bg-emerald-900 text-white"
+      },
+      {
+        headerBg: "bg-neutral-900 text-white",
+        borderCard: "border-neutral-300",
+        softBg: "bg-neutral-50",
+        badge: "bg-neutral-200 text-neutral-900 border border-neutral-300",
+        quadraHeader: "bg-neutral-800 text-white"
+      }
+    ];
+
+    let polos = [];
+    let escaloes = [];
+    let treinadores = [];
+    let sessoes = [];
+    let sessaoEmEdicaoId = null;
+    let vistaAtual = 'mapa';
+
+    function normalizarTexto(str) {
+      return (str || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function chaveComparacao(str) {
+      return normalizarTexto(str).toLowerCase();
+    }
+
+    function obterTemaPavilhao(nomePavilhao) {
+      const listaNomes = obterListaPavilhoes().map(p => chaveComparacao(p.nome));
+      const idx = listaNomes.indexOf(chaveComparacao(nomePavilhao));
+      return TEMAS_PAVILHAO[idx >= 0 ? idx % TEMAS_PAVILHAO.length : 3];
+    }
+
+    function obterListaPavilhoes() {
+      const mapa = new Map();
+      PAVILHOES_PADRAO.forEach(p => {
+        mapa.set(chaveComparacao(p.nome), { nome: p.nome, quadras: [...p.quadras] });
+      });
+      polos.forEach(p => {
+        const nomeLimpo = normalizarTexto(p.nome);
+        if (!nomeLimpo) return;
+        const chave = chaveComparacao(nomeLimpo);
+        if (!mapa.has(chave)) {
+          mapa.set(chave, { nome: nomeLimpo, quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] });
+        }
+      });
+      sessoes.forEach(s => {
+        const nomeLimpo = normalizarTexto(s.pavilhao);
+        if (!nomeLimpo) return;
+        const chave = chaveComparacao(nomeLimpo);
+        if (!mapa.has(chave)) {
+          mapa.set(chave, { nome: nomeLimpo, quadras: ["Quadra 1", "Quadra 2", "Quadra 3"] });
+        }
+        const item = mapa.get(chave);
+        const quadraLimpa = normalizarTexto(s.quadra) || "Quadra 1";
+        if (!item.quadras.some(q => chaveComparacao(q) === chaveComparacao(quadraLimpa))) {
+          item.quadras.push(quadraLimpa);
+        }
+      });
+      return Array.from(mapa.values());
+    }
+
+    function mudarVista(vista) {
+      vistaAtual = vista;
+      document.getElementById('vista-mapa').classList.toggle('hidden', vista !== 'mapa');
+      document.getElementById('vista-tabela').classList.toggle('hidden', vista !== 'tabela');
+      document.getElementById('btn-vista-mapa').classList.toggle('active', vista === 'mapa');
+      document.getElementById('btn-vista-tabela').classList.toggle('active', vista === 'tabela');
+      renderizarTudo();
+    }
+
+    function limparFiltros() {
+      document.getElementById('filtro-pavilhao').value = '';
+      document.getElementById('filtro-dia').value = '';
+      document.getElementById('filtro-texto').value = '';
+      renderizarTudo();
+    }
+
+    async function carregarDados() {
+      try {
+        const docEpoca = await db.collection('config_sistema').doc('epoca').get();
+        if (docEpoca.exists && docEpoca.data().epocaAtual) {
+          document.getElementById('header-epoca').innerText = docEpoca.data().epocaAtual;
+        }
+      } catch (e) {}
+
+      const [snapPolos, snapEsc, snapTrein, snapSessoes] = await Promise.all([
+        db.collection('polos').get(),
+        db.collection('escaloes').get(),
+        db.collection('treinadores').get(),
+        db.collection('distribuicao_pavilhoes').get()
+      ]);
+
+      polos = snapPolos.docs.map(d => ({ id: d.id, ...d.data() }));
+      escaloes = snapEsc.docs.map(d => ({ id: d.id, ...d.data() }));
+      treinadores = snapTrein.docs.map(d => ({ id: d.id, ...d.data() }));
+      sessoes = snapSessoes.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      atualizarSelectsEListas();
+      renderizarTudo();
+    }
+
+    function atualizarSelectsEListas() {
+      const listaPav = obterListaPavilhoes();
+      const filtroPav = document.getElementById('filtro-pavilhao');
+      const valorFiltroPav = filtroPav.value;
+      filtroPav.innerHTML =
+        `<option value="">Todos os pavilhões</option>` +
+        listaPav.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
+      if (valorFiltroPav) filtroPav.value = valorFiltroPav;
+
+      const inputPav = document.getElementById('input-sessao-pavilhao');
+      inputPav.innerHTML = listaPav.map(p => `<option value="${p.nome}">${p.nome}</option>`).join('');
+
+      document.getElementById('lista-escaloes-sugeridos').innerHTML =
+        escaloes.map(e => `<option value="${e.nome}">`).join('');
+
+      document.getElementById('lista-treinadores-sugeridos').innerHTML =
+        treinadores.map(t => `<option value="${t.nome}">`).join('');
+    }
+
+    function obterSessoesFiltradas() {
+      const pavFiltro = document.getElementById('filtro-pavilhao').value;
+      const diaFiltro = document.getElementById('filtro-dia').value;
+      const textoFiltro = document.getElementById('filtro-texto').value.toLowerCase().trim();
+
+      return sessoes.filter(s => {
+        const matchPav = !pavFiltro || chaveComparacao(s.pavilhao) === chaveComparacao(pavFiltro);
+        const matchDia = !diaFiltro || s.dia === diaFiltro;
+        const matchTexto = !textoFiltro ||
+          (s.escalao && s.escalao.toLowerCase().includes(textoFiltro)) ||
+          (s.treinador && s.treinador.toLowerCase().includes(textoFiltro)) ||
+          (s.observacoes && s.observacoes.toLowerCase().includes(textoFiltro)) ||
+          (s.quadra && s.quadra.toLowerCase().includes(textoFiltro));
+        return matchPav && matchDia && matchTexto;
+      }).sort((a, b) => (a.inicio || '').localeCompare(b.inicio || ''));
+    }
+
+    function renderizarLegenda() {
+      const listaPav = obterListaPavilhoes();
+      document.getElementById('legenda-pavilhoes').innerHTML =
+        `<span class="font-bold text-neutral-600 uppercase text-[10px] tracking-wider mr-1">Pavilhões:</span>` +
+        listaPav.map(p => {
+          const tema = obterTemaPavilhao(p.nome);
+          return `<span class="px-2.5 py-1 rounded-full font-bold text-[11px] ${tema.badge}">${p.nome} (${p.quadras.length} quadras)</span>`;
+        }).join('');
+    }
+
+    function renderizarTudo() {
+      renderizarLegenda();
+      if (vistaAtual === 'mapa') {
+        renderizarMapaQuadras();
+      } else {
+        renderizarTabela();
+      }
+    }
+
+    function renderizarMapaQuadras() {
+      const container = document.getElementById('vista-mapa');
+      const pavFiltro = document.getElementById('filtro-pavilhao').value;
+      const diaFiltro = document.getElementById('filtro-dia').value;
+      const filtradas = obterSessoesFiltradas();
+
+      const pavilhoesVisiveis = obterListaPavilhoes().filter(p =>
+        !pavFiltro || chaveComparacao(p.nome) === chaveComparacao(pavFiltro)
+      );
+
+      const ordemDias = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"];
+      const diasComSessoes = Array.from(new Set(filtradas.map(s => s.dia).filter(Boolean)));
+      const diasParaMostrar = diaFiltro
+        ? [diaFiltro]
+        : (diasComSessoes.length > 0
+            ? ordemDias.filter(d => diasComSessoes.includes(d)).concat(diasComSessoes.filter(d => !ordemDias.includes(d)))
+            : ["Terça-feira", "Quarta-feira", "Sexta-feira"]);
+
+      container.innerHTML = pavilhoesVisiveis.map(pav => {
+        const tema = obterTemaPavilhao(pav.nome);
+        const quadrasPadrao = ["Quadra 1", "Quadra 2", "Quadra 3"];
+        const quadras = Array.from(new Set([...quadrasPadrao, ...pav.quadras]));
+
+        const blocosDiasHtml = diasParaMostrar.map(dia => {
+          const sessoesDiaPav = filtradas.filter(s =>
+            chaveComparacao(s.pavilhao) === chaveComparacao(pav.nome) && s.dia === dia
+          );
+
+          const colunasQuadrasHtml = quadras.map(quadra => {
+            const itensQuadra = sessoesDiaPav.filter(s =>
+              chaveComparacao(s.quadra || "Quadra 1") === chaveComparacao(quadra)
+            );
+
+            const cartoesHtml = itensQuadra.length > 0
+              ? itensQuadra.map(item => `
+                  <div class="bg-white border border-neutral-200 rounded-xl p-3 shadow-sm space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-extrabold px-2 py-0.5 rounded ${tema.badge}">
+                        ${item.inicio || '--:--'}${item.fim ? ` – ${item.fim}` : ''}
+                      </span>
+                      <div class="flex items-center gap-2 no-print">
+                        <button onclick="editarSessao('${item.id}')" class="text-[11px] font-bold underline text-neutral-700 hover:text-black">Editar</button>
+                        <button onclick="apagarSessao('${item.id}')" class="text-[11px] font-bold underline text-neutral-500 hover:text-black">Apagar</button>
+                      </div>
+                    </div>
+                    <div class="text-sm font-extrabold text-black">${item.escalao || 'Sem escalão'}</div>
+                    ${item.treinador ? `<div class="text-xs font-semibold text-neutral-700">Treinador: ${item.treinador}</div>` : ''}
+                    ${item.observacoes ? `<div class="text-[11px] text-neutral-500">${item.observacoes}</div>` : ''}
+                  </div>
+                `).join('')
+              : `<div class="h-full min-h-[84px] border border-dashed border-neutral-300 rounded-xl flex flex-col items-center justify-center p-3 text-center text-neutral-400 text-xs">
+                   <span>Quadra livre</span>
+                   <button onclick="abrirModalSessao('${pav.nome.replace(/'/g, "\\'")}', '${quadra}', '${dia}')" class="mt-1.5 text-[11px] font-bold underline text-neutral-600 hover:text-black no-print">
+                     + Alocar aqui
+                   </button>
+                 </div>`;
+
+            return `
+              <div class="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col">
+                <div class="${tema.quadraHeader} px-3 py-2 text-xs font-extrabold uppercase tracking-wider flex justify-between items-center">
+                  <span>${quadra}</span>
+                  <span class="text-[10px] opacity-80">${itensQuadra.length} sessão(ões)</span>
+                </div>
+                <div class="p-2.5 space-y-2.5 flex-1 ${tema.softBg}">
+                  ${cartoesHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between border-b border-neutral-200 pb-1.5">
+                <h3 class="text-sm font-extrabold text-black uppercase tracking-wider">${dia}</h3>
+                <button onclick="abrirModalSessao('${pav.nome.replace(/'/g, "\\'")}', 'Quadra 1', '${dia}')" class="text-xs font-bold underline text-neutral-700 hover:text-black no-print">
+                  + Adicionar em ${dia}
+                </button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${colunasQuadrasHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border-2 ${tema.borderCard} overflow-hidden shadow-sm">
+            <div class="${tema.headerBg} px-5 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest opacity-75">Pavilhão</span>
+                <h2 class="text-lg sm:text-xl font-black">${pav.nome}</h2>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-white/15">
+                ${quadras.length} Quadras (Quadra 1 · Quadra 2 · Quadra 3)
+              </span>
+            </div>
+            <div class="p-4 sm:p-6 space-y-6">
+              ${blocosDiasHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarTabela() {
+      const tbody = document.getElementById('tbody-distribuicao');
+      const filtradas = obterSessoesFiltradas();
+      tbody.innerHTML = '';
+
+      if (filtradas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-neutral-500">Nenhuma alocação encontrada com os filtros atuais.</td></tr>';
+        return;
+      }
+
+      filtradas.forEach(s => {
+        const tema = obterTemaPavilhao(s.pavilhao);
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 whitespace-nowrap"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${tema.badge}">${s.pavilhao || '-'}</span></td>
+          <td class="p-3 font-bold whitespace-nowrap">${s.quadra || 'Quadra 1'}</td>
+          <td class="p-3 whitespace-nowrap">${s.dia || '-'}</td>
+          <td class="p-3 font-semibold whitespace-nowrap">${s.inicio || '--:--'}${s.fim ? ` – ${s.fim}` : ''}</td>
+          <td class="p-3 font-bold text-black whitespace-nowrap">${s.escalao || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${s.treinador || '-'}</td>
+          <td class="p-3">${s.observacoes || '-'}</td>
+          <td class="p-3 text-center whitespace-nowrap no-print">
+            <div class="flex justify-center gap-3">
+              <button onclick="editarSessao('${s.id}')" class="text-xs font-bold underline text-black">Editar</button>
+              <button onclick="apagarSessao('${s.id}')" class="text-xs font-bold underline text-neutral-600 hover:text-black">Apagar</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function abrirModalSessao(pavilhao = '', quadra = 'Quadra 1', dia = 'Terça-feira') {
+      sessaoEmEdicaoId = null;
+      document.getElementById('modal-sessao-titulo').innerText = "Nova Alocação em Quadra";
+      const listaPav = obterListaPavilhoes();
+      document.getElementById('input-sessao-pavilhao').value = pavilhao || (listaPav[0]?.nome || 'Gonçalo Nunes');
+      document.getElementById('input-sessao-quadra').value = quadra || 'Quadra 1';
+      document.getElementById('input-sessao-dia').value = dia || 'Terça-feira';
+      document.getElementById('input-sessao-inicio').value = '18:30';
+      document.getElementById('input-sessao-fim').value = '20:00';
+      document.getElementById('input-sessao-escalao').value = '';
+      document.getElementById('input-sessao-treinador').value = '';
+      document.getElementById('input-sessao-obs').value = '';
+      document.getElementById('modal-sessao').classList.remove('hidden');
+    }
+
+    function editarSessao(id) {
+      const s = sessoes.find(item => item.id === id);
+      if (!s) return;
+      sessaoEmEdicaoId = id;
+      document.getElementById('modal-sessao-titulo').innerText = "Editar Alocação em Quadra";
+      document.getElementById('input-sessao-pavilhao').value = s.pavilhao || 'Gonçalo Nunes';
+      document.getElementById('input-sessao-quadra').value = s.quadra || 'Quadra 1';
+      document.getElementById('input-sessao-dia').value = s.dia || 'Terça-feira';
+      document.getElementById('input-sessao-inicio').value = s.inicio || '';
+      document.getElementById('input-sessao-fim').value = s.fim || '';
+      document.getElementById('input-sessao-escalao').value = s.escalao || '';
+      document.getElementById('input-sessao-treinador').value = s.treinador || '';
+      document.getElementById('input-sessao-obs').value = s.observacoes || '';
+      document.getElementById('modal-sessao').classList.remove('hidden');
+    }
+
+    function fecharModalSessao() {
+      sessaoEmEdicaoId = null;
+      document.getElementById('modal-sessao').classList.add('hidden');
+    }
+
+    async function salvarSessao(e) {
+      e.preventDefault();
+      const dados = {
+        pavilhao: normalizarTexto(document.getElementById('input-sessao-pavilhao').value),
+        quadra: normalizarTexto(document.getElementById('input-sessao-quadra').value) || 'Quadra 1',
+        dia: document.getElementById('input-sessao-dia').value,
+        inicio: document.getElementById('input-sessao-inicio').value,
+        fim: document.getElementById('input-sessao-fim').value,
+        escalao: normalizarTexto(document.getElementById('input-sessao-escalao').value),
+        treinador: normalizarTexto(document.getElementById('input-sessao-treinador').value),
+        observacoes: normalizarTexto(document.getElementById('input-sessao-obs').value),
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        if (sessaoEmEdicaoId) {
+          await db.collection('distribuicao_pavilhoes').doc(sessaoEmEdicaoId).update(dados);
+        } else {
+          dados.criadoEm = firebase.firestore.FieldValue.serverTimestamp();
+          await db.collection('distribuicao_pavilhoes').add(dados);
+        }
+        fecharModalSessao();
+        await carregarDados();
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao guardar alocação da quadra.");
+      }
+    }
+
+    async function apagarSessao(id) {
+      if (!confirm("Confirma a remoção desta alocação na quadra?")) return;
+      try {
+        await db.collection('distribuicao_pavilhoes').doc(id).delete();
+        await carregarDados();
+      } catch (err) {
+        alert("Erro ao apagar alocação.");
+      }
+    }
+
+    function exportarPdfMapa() {
+      const elemento = document.getElementById('area-distribuicao');
+      const opt = {
+        margin: [6, 6, 6, 6],
+        filename: `Distribuicao_Pavilhoes_Quadras.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+      };
+      html2pdf().set(opt).from(elemento).save();
+    }
+
+    window.addEventListener('DOMContentLoaded', carregarDados);
+  </script>
+</body>
+</html>
