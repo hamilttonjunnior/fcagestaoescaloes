@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FC Académicos · Gestão de Escalões</title>
+  <meta name="title" content="FC Académicos · Gestão de Escalões">
+  <meta name="description" content="Painel de gestão de atletas, treinadores, escalões e controlo de EMD do FC Académicos.">
+
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      background-color: #111111;
+      color: #171717;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .label-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #404040;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .form-input-clean {
+      width: 100%;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      color: #000000;
+      background-color: #fafafa;
+      outline: none;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .form-input-clean:focus {
+      background-color: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .tab-btn {
+      padding: 0.55rem 0.9rem;
+      border-radius: 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #d4d4d4;
+      background-color: #ffffff;
+      color: #262626;
+      transition: all 0.15s ease-in-out;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background-color: #f5f5f5;
+      border-color: #000000;
+    }
+
+    .tab-btn.active {
+      background-color: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+
+    .pdf-document {
+      background: #ffffff;
+      color: #171717;
+      padding: 1.25rem;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    @media (min-width: 640px) {
+      .pdf-document {
+        padding: 2rem;
+      }
+    }
+
+    .pdf-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .pdf-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .pdf-section-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #171717;
+      background-color: #f5f5f5;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-left: 3px solid #000000;
+      padding: 0.3rem 0.6rem;
+      margin-top: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .pdf-field-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #525252;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pdf-field-value {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #000000;
+      margin-top: 0.1rem;
+      word-break: break-word;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+      .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#111111]">
+
+  <!-- CABEÇALHO -->
+  <header class="bg-black text-white py-6 md:py-7 px-4 sm:px-6 md:px-10 border-b border-neutral-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <!-- ESPAÇO PARA LOGO DO CLUBE -->
+        <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">
+            FC ACADÉMICOS · ÉPOCA <span id="header-epoca">2026/2027</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+            Gestão de Escalões & Coordenação
+          </h1>
+          <p class="text-xs text-neutral-400 mt-1">
+            Alocação e movimentação de atletas, equipa técnica (FPV), controlo de EMD por época e estrutura de escalões.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+        <a href="inscricao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Ficha Atleta
+        </a>
+        <a href="treinadores.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Cadastro Treinadores
+        </a>
+        <a href="escaloes.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Consulta Escalões
+        </a>
+        <a href="distribuicao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Distribuição Pavilhões
+        </a>
+        <button onclick="logoutCoord()" id="btn-logout" class="hidden px-3.5 py-2 rounded-lg border border-neutral-700 bg-white text-black text-xs font-bold hover:bg-neutral-200 transition">
+          Sair
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 py-6 sm:py-8 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- LOGIN COORDENAÇÃO -->
+      <div id="login-box" class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-neutral-200 mt-4">
+        <h2 class="text-xl font-bold text-black text-center mb-1">Acesso da Coordenação</h2>
+        <p class="text-xs text-neutral-500 text-center mb-6">Gestão de Escalões · FC Académicos</p>
+
+        <form onsubmit="autenticarCoord(event)" class="space-y-4">
+          <div>
+            <label class="label-title">UTILIZADOR</label>
+            <input type="text" id="login-user" required placeholder="ex: carlosmartins ou hamiltonjunior" class="form-input-clean">
+          </div>
+          <div>
+            <label class="label-title">PALAVRA-PASSE</label>
+            <input type="password" id="login-pass" required class="form-input-clean">
+          </div>
+          <button type="submit" class="w-full bg-black hover:bg-neutral-800 text-white font-semibold py-2.5 rounded-lg text-xs uppercase tracking-wider transition">
+            Entrar no Painel
+          </button>
+        </form>
+      </div>
+
+      <!-- PAINEL PRINCIPAL -->
+      <div id="painel-gestao" class="hidden space-y-6">
+
+        <!-- RESUMO RÁPIDO (KPIs) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 no-print">
+          <div class="bg-white p-4 rounded-2xl border border-neutral-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Total de Atletas</div>
+            <div id="kpi-atletas" class="text-2xl font-black text-black mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-neutral-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Aguardando Escalão</div>
+            <div id="kpi-aguardando" class="text-2xl font-black text-black mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-neutral-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">EMD Pendentes</div>
+            <div id="kpi-emd-pendente" class="text-2xl font-black text-black mt-1">0</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-neutral-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Treinadores Ativos</div>
+            <div id="kpi-treinadores" class="text-2xl font-black text-black mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- NAVEGAÇÃO POR ABAS -->
+        <div class="bg-white p-3 sm:p-4 rounded-2xl border border-neutral-200 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="abrirAba('atletas')" id="tab-atletas" class="tab-btn active">Atletas & Escalões</button>
+            <button onclick="abrirAba('treinadores')" id="tab-treinadores" class="tab-btn">Treinadores</button>
+            <button onclick="abrirAba('emd')" id="tab-emd" class="tab-btn">EMD & Virada de Época</button>
+            <button onclick="abrirAba('escaloes')" id="tab-escaloes" class="tab-btn">Escalões</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badge-usuario" class="text-xs font-bold text-neutral-700 bg-neutral-100 border border-neutral-300 px-3 py-1.5 rounded-lg"></span>
+            <button onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-xs font-bold text-black transition">
+              Imprimir
+            </button>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- ABA 1: ATLETAS & ESCALÕES                               -->
+        <!-- ======================================================= -->
+        <section id="sec-atletas" class="print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 pb-4 mb-5 border-b border-neutral-200 no-print">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-black">Atletas Inscritos e Alocação de Escalões</h2>
+              <p class="text-xs text-neutral-500 mt-0.5">
+                Aloque atletas em espera, mova de escalão quando necessário e atualize o N.º FPV ou o estado do EMD.
+              </p>
+            </div>
+            <button onclick="recarregarTudo()" class="px-3.5 py-2 rounded-lg border border-neutral-300 bg-neutral-50 hover:bg-neutral-100 text-xs font-semibold text-neutral-800">
+              Atualizar Dados
+            </button>
+          </div>
+
+          <!-- Filtros -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
+            <div>
+              <label class="label-title">PESQUISAR ATLETA / FPV</label>
+              <input type="text" id="filtro-atleta-texto" onkeyup="renderizarAtletas()" placeholder="Nome ou N.º FPV..." class="form-input-clean">
+            </div>
+            <div>
+              <label class="label-title">ESCALÃO</label>
+              <select id="filtro-atleta-escalao" onchange="renderizarAtletas()" class="form-input-clean">
+                <option value="">Todos</option>
+                <option value="__AGUARDANDO__">Aguardando Escalão</option>
+              </select>
+            </div>
+            <div>
+              <label class="label-title">ESTADO EMD</label>
+              <select id="filtro-atleta-emd" onchange="renderizarAtletas()" class="form-input-clean">
+                <option value="">Todos</option>
+                <option value="pendente">EMD Pendente</option>
+                <option value="em_dia">EMD OK</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <span id="contador-atletas-filtrados" class="text-xs font-bold text-neutral-600 pb-2">0 atletas exibidos</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto -mx-4 sm:mx-0">
+            <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+              <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+                <thead>
+                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                    <th class="p-3 whitespace-nowrap">Nome Completo</th>
+                    <th class="p-3 whitespace-nowrap">Data Nasc.</th>
+                    <th class="p-3 whitespace-nowrap">N.º FPV</th>
+                    <th class="p-3 whitespace-nowrap">Escalão</th>
+                    <th class="p-3 whitespace-nowrap">Treinador</th>
+                    <th class="p-3 whitespace-nowrap">EMD</th>
+                    <th class="p-3 text-center whitespace-nowrap no-print">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-atletas" class="divide-y divide-neutral-200 text-neutral-900"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ABA 2: TREINADORES                                      -->
+        <!-- ======================================================= -->
+        <section id="sec-treinadores" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 pb-4 mb-5 border-b border-neutral-200 no-print">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-black">Treinadores & Escalões Designados</h2>
+              <p class="text-xs text-neutral-500 mt-0.5">
+                Consulte e ajuste a designação de escalões e o número de inscrição FPV de cada treinador.
+              </p>
+            </div>
+            <a href="treinadores.html" class="px-4 py-2 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-semibold">
+              + Cadastrar Novo Treinador
+            </a>
+          </div>
+
+          <div class="overflow-x-auto -mx-4 sm:mx-0">
+            <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+              <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+                <thead>
+                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                    <th class="p-3 whitespace-nowrap">Treinador</th>
+                    <th class="p-3 whitespace-nowrap">N.º FPV</th>
+                    <th class="p-3 whitespace-nowrap">Escalão(ões) Designado(s)</th>
+                    <th class="p-3 whitespace-nowrap">Função</th>
+                    <th class="p-3 text-center whitespace-nowrap no-print">Designação</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-treinadores" class="divide-y divide-neutral-200 text-neutral-900"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ABA 3: EMD & VIRADA DE ÉPOCA                            -->
+        <!-- ======================================================= -->
+        <section id="sec-emd" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200 space-y-6">
+          <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-4 border-b border-neutral-200 no-print">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-black">Controlo de EMD por Escalão & Virada de Época</h2>
+              <p class="text-xs text-neutral-500 mt-0.5">
+                Sem EMD válido a atleta não pode competir em provas federadas. Na virada de época, os EMDs voltam a pendente sem apagar cadastros.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="abrirModalViradaEpoca()" class="px-4 py-2 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-bold transition">
+                Executar Virada de Época
+              </button>
+            </div>
+          </div>
+
+          <!-- Resumo por Escalão para Cobrança -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-3">Resumo de Pendências por Escalão</h3>
+            <div id="grid-resumo-emd" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Lista detalhada de atletas pendentes de EMD -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-3">Atletas com EMD Pendente (Cobrança)</h3>
+            <div class="overflow-x-auto border border-neutral-200 rounded-xl">
+              <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+                <thead>
+                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                    <th class="p-3 whitespace-nowrap">Atleta</th>
+                    <th class="p-3 whitespace-nowrap">Escalão</th>
+                    <th class="p-3 whitespace-nowrap">Treinador</th>
+                    <th class="p-3 whitespace-nowrap">Contacto</th>
+                    <th class="p-3 text-center whitespace-nowrap no-print">EMD</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-emd-pendentes" class="divide-y divide-neutral-200 text-neutral-900"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ABA 4: ESCALÕES (ADICIONAR / EDITAR / APAGAR)           -->
+        <!-- ======================================================= -->
+        <section id="sec-escaloes" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200">
+          <div class="pb-4 mb-5 border-b border-neutral-200 no-print">
+            <h2 class="text-lg sm:text-xl font-extrabold text-black">Gestão de Escalões do Clube</h2>
+            <p class="text-xs text-neutral-500 mt-0.5">
+              Adicione, edite ou remova escalões. As alterações ficam salvas na nuvem e atualizam as listas do sistema.
+            </p>
+          </div>
+
+          <form onsubmit="salvarEscalao(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 bg-neutral-50 p-4 rounded-xl border border-neutral-200 no-print">
+            <div class="sm:col-span-2">
+              <label class="label-title" id="label-form-escalao">NOVO ESCALÃO</label>
+              <input type="text" id="input-nome-escalao" required placeholder="Ex.: Juvenis B Fem. ou Sub-21" class="form-input-clean">
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="submit" id="btn-salvar-escalao" class="flex-1 bg-black hover:bg-neutral-800 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition">
+                Adicionar
+              </button>
+              <button type="button" id="btn-cancelar-escalao" onclick="cancelarEdicaoEscalao()" class="hidden bg-neutral-200 hover:bg-neutral-300 text-black text-xs font-bold py-2.5 px-3 rounded-lg transition">
+                Cancelar
+              </button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto border border-neutral-200 rounded-xl">
+            <table class="min-w-full text-left border-collapse text-xs md:text-sm">
+              <thead>
+                <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
+                  <th class="p-3">Nome do Escalão</th>
+                  <th class="p-3 text-center">Atletas Alocados</th>
+                  <th class="p-3 text-center no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-escaloes" class="divide-y divide-neutral-200 text-neutral-900"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ======================================================= -->
+  <!-- MODAL 1: ALOCAR / MOVER ATLETA & ATUALIZAR FPV / EMD    -->
+  <!-- ======================================================= -->
+  <div id="modal-alocar" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-neutral-300 shadow-2xl space-y-4">
+      <div class="flex justify-between items-start border-b border-neutral-200 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Gestão de Atleta</span>
+          <h3 id="modal-alocar-nome" class="text-lg font-extrabold text-black"></h3>
+        </div>
+        <button onclick="fecharModalAlocar()" class="text-neutral-500 hover:text-black text-2xl leading-none">&times;</button>
+      </div>
+
+      <form onsubmit="confirmarAlocacaoAtleta(event)" class="space-y-4">
+        <div>
+          <label class="label-title">ESCALÃO DESIGNADO</label>
+          <select id="select-alocar-escalao" class="form-input-clean">
+            <option value="">Aguardando Escalão</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="label-title">TREINADOR RESPONSÁVEL</label>
+          <select id="select-alocar-treinador" class="form-input-clean">
+            <option value="">A definir</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="label-title">N.º INSCRIÇÃO FPV</label>
+            <input type="text" id="input-alocar-fpv" placeholder="Preencher quando sair" class="form-input-clean">
+          </div>
+          <div>
+            <label class="label-title">ESTADO DO EMD</label>
+            <select id="select-alocar-emd" class="form-input-clean">
+              <option value="pendente">EMD Pendente</option>
+              <option value="em_dia">EMD OK (Válido)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="label-title">MOTIVO / OBSERVAÇÃO DA MOVIMENTAÇÃO</label>
+          <input type="text" id="input-alocar-obs" placeholder="Ex.: Passagem de escalão ou ajuste técnico" class="form-input-clean">
+        </div>
+
+        <div id="historico-movimentacoes" class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 max-h-32 overflow-y-auto text-xs space-y-1.5">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-neutral-200">
+          <button type="button" onclick="fecharModalAlocar()" class="px-4 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold border border-neutral-300">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-bold">
+            Guardar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL 2: DESIGNAR ESCALÕES DO TREINADOR                 -->
+  <!-- ======================================================= -->
+  <div id="modal-treinador" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-neutral-300 shadow-2xl space-y-4">
+      <div class="flex justify-between items-start border-b border-neutral-200 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Designação de Equipa Técnica</span>
+          <h3 id="modal-treinador-nome" class="text-lg font-extrabold text-black"></h3>
+        </div>
+        <button onclick="fecharModalTreinador()" class="text-neutral-500 hover:text-black text-2xl leading-none">&times;</button>
+      </div>
+
+      <form onsubmit="confirmarDesignacaoTreinador(event)" class="space-y-4">
+        <div>
+          <label class="label-title">N.º INSCRIÇÃO FPV</label>
+          <input type="text" id="input-treinador-fpv" placeholder="Ex.: 98765" class="form-input-clean">
+        </div>
+
+        <div>
+          <label class="label-title">ESCALÕES DESIGNADOS</label>
+          <div id="checks-treinador-escaloes" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 border border-neutral-200 rounded-xl bg-neutral-50"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-neutral-200">
+          <button type="button" onclick="fecharModalTreinador()" class="px-4 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold border border-neutral-300">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-bold">
+            Guardar Designação
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL 3: VIRADA DE ÉPOCA (RESET EMD SEM APAGAR DADOS)   -->
+  <!-- ======================================================= -->
+  <div id="modal-virada" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-neutral-300 shadow-2xl space-y-4">
+      <div class="flex justify-between items-start border-b border-neutral-200 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Ciclo Federativo</span>
+          <h3 class="text-lg font-extrabold text-black">Virada de Época · EMD</h3>
+        </div>
+        <button onclick="fecharModalViradaEpoca()" class="text-neutral-500 hover:text-black text-2xl leading-none">&times;</button>
+      </div>
+
+      <p class="text-xs text-neutral-600 leading-relaxed">
+        Esta ação mantém todos os cadastros de atletas e treinadores intactos, mas altera o estado do <strong>EMD de todos os atletas para Pendente</strong> na nova época indicada abaixo, sinalizando quem precisa de novo exame para competições federadas.
+      </p>
+
+      <form onsubmit="executarViradaEpoca(event)" class="space-y-4">
+        <div>
+          <label class="label-title">NOVA ÉPOCA</label>
+          <input type="text" id="input-nova-epoca" required placeholder="Ex.: 2027/2028" class="form-input-clean">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-neutral-200">
+          <button type="button" onclick="fecharModalViradaEpoca()" class="px-4 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-semibold border border-neutral-300">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-confirmar-virada" class="px-5 py-2 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-bold">
+            Confirmar Virada
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL 4: FICHA OFICIAL / REIMPRESSÃO PDF                -->
+  <!-- ======================================================= -->
+  <div id="modal-ficha" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
+    <div id="modal-container-card" class="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-6 md:p-8 max-h-[92vh] overflow-y-auto relative shadow-2xl border border-neutral-300">
+      <div class="flex justify-between items-center border-b border-neutral-200 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-800 bg-neutral-200 px-2.5 py-1 rounded-full">Consulta & Reimpressão</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-black mt-1">Ficha Oficial de Inscrição</h3>
+        </div>
+        <button onclick="fecharModalFicha()" class="text-neutral-500 hover:text-black font-bold text-2xl px-2">&times;</button>
+      </div>
+
+      <div id="conteudo-modal-ficha" class="pdf-document border border-neutral-300 rounded-2xl"></div>
+
+      <div class="mt-6 flex flex-col sm:flex-row justify-end gap-2.5 border-t border-neutral-200 pt-4">
+        <button onclick="fecharModalFicha()" class="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl border border-neutral-300 transition">
+          Fechar
+        </button>
+        <button id="btn-export-modal-pdf" onclick="" class="w-full sm:w-auto px-6 py-2.5 text-xs font-semibold text-white bg-black hover:bg-neutral-800 rounded-xl transition flex items-center justify-center gap-2">
+          Descarregar / Reimprimir PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EPOCA_PADRAO = "2026/2027";
+    let epocaAtual = EPOCA_PADRAO;
+
+    const ESCALOES_INICIAIS = [
+      "Minis A",
+      "Minis B",
+      "Minis A/B (Manhente)",
+      "Infantis A Fem.",
+      "Infantis B Fem.",
+      "Iniciadas A Fem.",
+      "Iniciadas B Fem.",
+      "Cadetes Fem.",
+      "Cadetes Masc.",
+      "Juvenis A Fem.",
+      "Juvenis B Fem.",
+      "Juvenis Masc.",
+      "Juniores A Fem.",
+      "Seniores Fem.",
+      "Seniores Masc.",
+      "Veteranos (+35 / +45 / Social)"
+    ];
+
+    const USUARIOS_AUTORIZADOS = {
+      "diogosendim": { pass: "FCA2026!Presidente", nome: "Diogo Sendim (Presidente)" },
+      "carlosmartins": { pass: "FCA2026!DirTecnico", nome: "Carlos Martins (Coordenador)" },
+      "hamiltonjunior": { pass: "327514", nome: "Hamilton Junior (Informática)" },
+      "pedropavezzi": { pass: "FCA2026!AdminPavezzi", nome: "Pedro Pavezzi (Informática)" }
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
+      authDomain: "gestaoescaloes.firebaseapp.com",
+      projectId: "gestaoescaloes",
+      storageBucket: "gestaoescaloes.firebasestorage.app",
+      messagingSenderId: "556102181401",
+      appId: "1:556102181401:web:950959d8b0493f9b7c8088",
+      measurementId: "G-CCJPK9595H"
+    };[cite: 2]
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    let atletas = [];
+    let treinadores = [];
+    let escaloes = [];
+    let atletaEmEdicaoId = null;
+    let treinadorEmEdicaoId = null;
+    let escalaoEmEdicaoId = null;
+
+    function autenticarCoord(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-user').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+
+      if (USUARIOS_AUTORIZADOS[user] && USUARIOS_AUTORIZADOS[user].pass === pass) {
+        document.getElementById('login-box').classList.add('hidden');
+        document.getElementById('painel-gestao').classList.remove('hidden');
+        document.getElementById('btn-logout').classList.remove('hidden');
+        document.getElementById('badge-usuario').innerText = USUARIOS_AUTORIZADOS[user].nome;
+        recarregarTudo();
+      } else {
+        alert("Utilizador ou palavra-passe incorretos.");
+      }
+    }
+
+    function logoutCoord() {
+      document.getElementById('login-box').classList.remove('hidden');
+      document.getElementById('painel-gestao').classList.add('hidden');
+      document.getElementById('btn-logout').classList.add('hidden');
+      document.getElementById('login-pass').value = '';
+    }
+
+    function abrirAba(aba) {
+      ['atletas', 'treinadores', 'emd', 'escaloes'].forEach(nome => {
+        document.getElementById(`sec-${nome}`).classList.toggle('hidden', nome !== aba);
+        document.getElementById(`tab-${nome}`).classList.toggle('active', nome === aba);
+      });
+    }
+
+    function calcularIdade(dataNasc) {
+      if (!dataNasc) return '';
+      const nasc = new Date(dataNasc + 'T00:00:00');
+      if (isNaN(nasc)) return '';
+      const hoje = new Date();
+      let idade = hoje.getFullYear() - nasc.getFullYear();
+      const m = hoje.getMonth() - nasc.getMonth();
+      if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) {
+        idade--;
+      }
+      return idade >= 0 ? ` (${idade} anos)` : '';
+    }
+
+    async function carregarEpocaConfig() {
+      try {
+        const doc = await db.collection('config_sistema').doc('epoca').get();
+        if (doc.exists && doc.data().epocaAtual) {
+          epocaAtual = doc.data().epocaAtual;
+        }
+      } catch (err) {
+        console.warn("Configuração de época ainda não criada, usando padrão:", err);
+      }
+      document.getElementById('header-epoca').innerText = epocaAtual;
+    }
+
+    async function garantirEscaloesIniciais() {
+      const snap = await db.collection('escaloes').get();
+      if (snap.empty) {
+        const batch = db.batch();
+        ESCALOES_INICIAIS.forEach((nome, idx) => {
+          const ref = db.collection('escaloes').doc();
+          batch.set(ref, { nome, ordem: idx + 1, criadoEm: firebase.firestore.FieldValue.serverTimestamp() });
+        });
+        await batch.commit();
+      }
+    }
+
+    async function recarregarTudo() {
+      await carregarEpocaConfig();
+      await garantirEscaloesIniciais();
+
+      const [snapEsc, snapTrein, snapAtl] = await Promise.all([
+        db.collection('escaloes').orderBy('nome', 'asc').get(),
+        db.collection('treinadores').orderBy('nome', 'asc').get(),
+        db.collection('atletas').orderBy('criadoEm', 'desc').get()
+      ]);
+
+      escaloes = snapEsc.docs.map(d => ({ id: d.id, ...d.data() }));
+      treinadores = snapTrein.docs.map(d => ({ id: d.id, ...d.data() }));
+      atletas = snapAtl.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      atualizarSelectsEscaloes();
+      atualizarKPIs();
+      renderizarAtletas();
+      renderizarTreinadores();
+      renderizarEMD();
+      renderizarTabelaEscaloes();
+    }
+
+    function atualizarSelectsEscaloes() {
+      const filtroAtl = document.getElementById('filtro-atleta-escalao');
+      const valorFiltroAtual = filtroAtl.value;
+      filtroAtl.innerHTML = `
+        <option value="">Todos</option>
+        <option value="__AGUARDANDO__">Aguardando Escalão</option>
+        ${escaloes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('')}
+      `;
+      filtroAtl.value = valorFiltroAtual;
+
+      const selectAlocar = document.getElementById('select-alocar-escalao');
+      selectAlocar.innerHTML = `
+        <option value="">Aguardando Escalão</option>
+        ${escaloes.map(e => `<option value="${e.nome}">${e.nome}</option>`).join('')}
+      `;
+
+      const selectTrein = document.getElementById('select-alocar-treinador');
+      selectTrein.innerHTML = `
+        <option value="">A definir</option>
+        ${treinadores.map(t => `<option value="${t.id}">${t.nome}${t.numeroFpv ? ` (FPV: ${t.numeroFpv})` : ''}</option>`).join('')}
+      `;
+    }
+
+    function atualizarKPIs() {
+      const aguardando = atletas.filter(a => !a.escalao).length;
+      const emdPendente = atletas.filter(a => a.emdStatus !== 'em_dia').length;
+      document.getElementById('kpi-atletas').innerText = atletas.length;
+      document.getElementById('kpi-aguardando').innerText = aguardando;
+      document.getElementById('kpi-emd-pendente').innerText = emdPendente;
+      document.getElementById('kpi-treinadores').innerText = treinadores.length;
+    }
+
+    function renderizarAtletas() {
+      const texto = document.getElementById('filtro-atleta-texto').value.toLowerCase().trim();
+      const escFiltro = document.getElementById('filtro-atleta-escalao').value;
+      const emdFiltro = document.getElementById('filtro-atleta-emd').value;
+
+      const filtrados = atletas.filter(a => {
+        const matchTexto =
+          (a.nome && a.nome.toLowerCase().includes(texto)) ||
+          (a.licenca && a.licenca.toLowerCase().includes(texto));
+
+        let matchEsc = true;
+        if (escFiltro === '__AGUARDANDO__') matchEsc = !a.escalao;
+        else if (escFiltro) matchEsc = a.escalao === escFiltro;
+
+        let matchEmd = true;
+        const statusEmd = a.emdStatus === 'em_dia' ? 'em_dia' : 'pendente';
+        if (emdFiltro) matchEmd = statusEmd === emdFiltro;
+
+        return matchTexto && matchEsc && matchEmd;
+      });
+
+      document.getElementById('contador-atletas-filtrados').innerText = `${filtrados.length} atleta(s) exibido(s)`;
+      const tbody = document.getElementById('tbody-atletas');
+      tbody.innerHTML = '';
+
+      if (filtrados.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-500">Nenhum atleta encontrado com os filtros atuais.</td></tr>';
+        return;
+      }
+
+      filtrados.forEach(a => {
+        const escHtml = a.escalao
+          ? `<span class="font-bold text-black">${a.escalao}</span>`
+          : `<span class="bg-neutral-200 text-neutral-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Aguardando Escalão</span>`;
+
+        const treinHtml = a.treinadorNome || '<span class="text-neutral-400 italic">A definir</span>';
+
+        const emdOk = a.emdStatus === 'em_dia';
+        const emdHtml = emdOk
+          ? `<button onclick="alternarEmdRapido('${a.id}', 'pendente')" class="bg-black text-white text-[11px] font-bold px-2.5 py-1 rounded-full" title="Clique para marcar pendente">EMD OK</button>`
+          : `<button onclick="alternarEmdRapido('${a.id}', 'em_dia')" class="bg-neutral-200 hover:bg-neutral-300 border border-neutral-400 text-neutral-900 text-[11px] font-bold px-2.5 py-1 rounded-full" title="Clique para marcar regularizado">Pendente</button>`;
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-black whitespace-nowrap">${a.nome || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${a.dataNascimento || '-'}${calcularIdade(a.dataNascimento)}</td>
+          <td class="p-3 whitespace-nowrap">${a.licenca || '<span class="text-neutral-400 italic">Pendente</span>'}</td>
+          <td class="p-3 whitespace-nowrap">${escHtml}</td>
+          <td class="p-3 whitespace-nowrap">${treinHtml}</td>
+          <td class="p-3 whitespace-nowrap">${emdHtml}</td>
+          <td class="p-3 text-center whitespace-nowrap no-print">
+            <div class="flex justify-center gap-2">
+              <button onclick="abrirModalAlocar('${a.id}')" class="px-2.5 py-1 rounded bg-black text-white text-xs font-semibold hover:bg-neutral-800">
+                Escalão / FPV
+              </button>
+              <button onclick="abrirFichaModal('${a.id}')" class="px-2.5 py-1 rounded bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-black text-xs font-semibold">
+                PDF
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function alternarEmdRapido(id, novoStatus) {
+      try {
+        await db.collection('atletas').doc(id).update({
+          emdStatus: novoStatus,
+          emdEpoca: epocaAtual,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await recarregarTudo();
+      } catch (err) {
+        alert("Erro ao atualizar estado do EMD.");
+      }
+    }
+
+    function abrirModalAlocar(id) {
+      const a = atletas.find(item => item.id === id);
+      if (!a) return;
+
+      atletaEmEdicaoId = id;
+      document.getElementById('modal-alocar-nome').innerText = a.nome || 'Atleta';
+      document.getElementById('select-alocar-escalao').value = a.escalao || '';
+      document.getElementById('select-alocar-treinador').value = a.treinadorId || '';
+      document.getElementById('input-alocar-fpv').value = a.licenca || '';
+      document.getElementById('select-alocar-emd').value = a.emdStatus === 'em_dia' ? 'em_dia' : 'pendente';
+      document.getElementById('input-alocar-obs').value = '';
+
+      const histDiv = document.getElementById('historico-movimentacoes');
+      const hist = Array.isArray(a.historicoEscalao) ? a.historicoEscalao : [];
+      if (hist.length === 0) {
+        histDiv.innerHTML = '<div class="text-neutral-500">Sem histórico de movimentação registado ainda.</div>';
+      } else {
+        histDiv.innerHTML = '<div class="font-bold text-neutral-700 uppercase text-[10px]">Histórico de Escalão:</div>' +
+          hist.slice().reverse().map(h =>
+            `<div>• ${h.de || 'Sem escalão'} → <strong>${h.para || 'Sem escalão'}</strong> (${h.data || ''})${h.obs ? ` — ${h.obs}` : ''}</div>`
+          ).join('');
+      }
+
+      document.getElementById('modal-alocar').classList.remove('hidden');
+    }
+
+    function fecharModalAlocar() {
+      atletaEmEdicaoId = null;
+      document.getElementById('modal-alocar').classList.add('hidden');
+    }
+
+    async function confirmarAlocacaoAtleta(e) {
+      e.preventDefault();
+      if (!atletaEmEdicaoId) return;
+
+      const atual = atletas.find(item => item.id === atletaEmEdicaoId);
+      const novoEscalao = document.getElementById('select-alocar-escalao').value;
+      const treinadorId = document.getElementById('select-alocar-treinador').value;
+      const treinadorObj = treinadores.find(t => t.id === treinadorId);
+      const novoFpv = document.getElementById('input-alocar-fpv').value.trim();
+      const novoEmd = document.getElementById('select-alocar-emd').value;
+      const obs = document.getElementById('input-alocar-obs').value.trim();
+
+      const historicoAtual = Array.isArray(atual?.historicoEscalao) ? [...atual.historicoEscalao] : [];
+      if ((atual?.escalao || '') !== novoEscalao) {
+        historicoAtual.push({
+          de: atual?.escalao || 'Aguardando Escalão',
+          para: novoEscalao || 'Aguardando Escalão',
+          obs: obs,
+          data: new Date().toLocaleDateString('pt-PT')
+        });
+      }
+
+      try {
+        await db.collection('atletas').doc(atletaEmEdicaoId).update({
+          escalao: novoEscalao,
+          statusEscalao: novoEscalao ? 'alocado' : 'aguardando_escalao',
+          treinadorId: treinadorId || '',
+          treinadorNome: treinadorObj ? treinadorObj.nome : '',
+          licenca: novoFpv,
+          emdStatus: novoEmd,
+          emdEpoca: epocaAtual,
+          historicoEscalao: historicoAtual,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        fecharModalAlocar();
+        await recarregarTudo();
+      } catch (err) {
+        alert("Erro ao guardar alterações do atleta.");
+      }
+    }
+
+    function renderizarTreinadores() {
+      const tbody = document.getElementById('tbody-treinadores');
+      tbody.innerHTML = '';
+
+      if (treinadores.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-neutral-500">Nenhum treinador registado.</td></tr>';
+        return;
+      }
+
+      treinadores.forEach(t => {
+        const listaEsc = Array.isArray(t.escaloesDesignados)
+          ? t.escaloesDesignados
+          : (t.escalaoPrincipal ? [t.escalaoPrincipal] : []);
+
+        const escBadges = listaEsc.length > 0
+          ? listaEsc.map(esc => `<span class="inline-block bg-neutral-200 text-black text-[11px] font-semibold px-2 py-0.5 rounded mr-1 mb-1">${esc}</span>`).join('')
+          : `<span class="text-neutral-400 italic text-xs">Sem escalão designado</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-black whitespace-nowrap">${t.nome || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${t.numeroFpv || '<span class="text-neutral-400 italic">Pendente</span>'}</td>
+          <td class="p-3 min-w-[220px]">${escBadges}</td>
+          <td class="p-3 whitespace-nowrap">${t.funcaoEpoca || '-'}</td>
+          <td class="p-3 text-center whitespace-nowrap no-print">
+            <button onclick="abrirModalTreinador('${t.id}')" class="px-3 py-1 rounded bg-black hover:bg-neutral-800 text-white text-xs font-semibold">
+              Designar Escalões
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function abrirModalTreinador(id) {
+      const t = treinadores.find(item => item.id === id);
+      if (!t) return;
+
+      treinadorEmEdicaoId = id;
+      document.getElementById('modal-treinador-nome').innerText = t.nome || 'Treinador';
+      document.getElementById('input-treinador-fpv').value = t.numeroFpv || '';
+
+      const atuais = new Set(Array.isArray(t.escaloesDesignados) ? t.escaloesDesignados : []);
+      const container = document.getElementById('checks-treinador-escaloes');
+      container.innerHTML = escaloes.map(esc => `
+        <label class="inline-flex items-center gap-1.5 bg-white border border-neutral-300 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+          <input type="checkbox" value="${esc}" ${atuais.has(esc) ? 'checked' : ''} class="accent-black">
+          <span>${esc}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('modal-treinador').classList.remove('hidden');
+    }
+
+    function fecharModalTreinador() {
+      treinadorEmEdicaoId = null;
+      document.getElementById('modal-treinador').classList.add('hidden');
+    }
+
+    async function confirmarDesignacaoTreinador(e) {
+      e.preventDefault();
+      if (!treinadorEmEdicaoId) return;
+
+      const selecionados = Array.from(document.querySelectorAll('#checks-treinador-escaloes input[type="checkbox"]:checked'))
+        .map(cb => cb.value);
+      const fpv = document.getElementById('input-treinador-fpv').value.trim();
+
+      try {
+        await db.collection('treinadores').doc(treinadorEmEdicaoId).update({
+          escaloesDesignados: selecionados,
+          escalaoPrincipal: selecionados[0] || '',
+          numeroFpv: fpv,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        fecharModalTreinador();
+        await recarregarTudo();
+      } catch (err) {
+        alert("Erro ao atualizar designação do treinador.");
+      }
+    }
+
+    function renderizarEMD() {
+      const gridResumo = document.getElementById('grid-resumo-emd');
+      const tbodyPend = document.getElementById('tbody-emd-pendentes');
+
+      const grupos = [...escaloes.map(e => e.nome)];
+      if (atletas.some(a => !a.escalao)) {
+        grupos.push("Aguardando Escalão");
+      }
+
+      gridResumo.innerHTML = grupos.map(nomeGrupo => {
+        const doGrupo = atletas.filter(a => (a.escalao || "Aguardando Escalão") === nomeGrupo);
+        const pendentesGrupo = doGrupo.filter(a => a.emdStatus !== 'em_dia');
+        const treinadoresGrupo = treinadores
+          .filter(t => Array.isArray(t.escaloesDesignados) && t.escaloesDesignados.includes(nomeGrupo))
+          .map(t => t.nome);
+
+        return `
+          <div class="border border-neutral-200 rounded-xl p-4 bg-neutral-50">
+            <div class="flex justify-between items-start gap-2">
+              <div class="font-bold text-sm text-black">${nomeGrupo}</div>
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${pendentesGrupo.length > 0 ? 'bg-black text-white' : 'bg-neutral-200 text-neutral-800'}">
+                ${pendentesGrupo.length} pendente(s)
+              </span>
+            </div>
+            <div class="text-xs text-neutral-600 mt-2">
+              Total no escalão: <strong>${doGrupo.length}</strong>
+            </div>
+            <div class="text-xs text-neutral-600 mt-1">
+              Treinador(es): <strong>${treinadoresGrupo.length > 0 ? treinadoresGrupo.join(', ') : 'Não atribuído'}</strong>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const pendentesTotal = atletas.filter(a => a.emdStatus !== 'em_dia');
+      tbodyPend.innerHTML = '';
+
+      if (pendentesTotal.length === 0) {
+        tbodyPend.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-neutral-500">Todos os atletas registados estão com EMD regularizado na época atual.</td></tr>';
+        return;
+      }
+
+      pendentesTotal.forEach(a => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-black whitespace-nowrap">${a.nome || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${a.escalao || '<span class="italic text-neutral-500">Aguardando Escalão</span>'}</td>
+          <td class="p-3 whitespace-nowrap">${a.treinadorNome || '<span class="italic text-neutral-400">A definir</span>'}</td>
+          <td class="p-3 whitespace-nowrap">${a.telefone || '-'}</td>
+          <td class="p-3 text-center whitespace-nowrap no-print">
+            <button onclick="alternarEmdRapido('${a.id}', 'em_dia')" class="px-3 py-1 rounded bg-black hover:bg-neutral-800 text-white text-xs font-semibold">
+              Marcar EMD OK
+            </button>
+          </td>
+        `;
+        tbodyPend.appendChild(tr);
+      });
+    }
+
+    function abrirModalViradaEpoca() {
+      const partes = epocaAtual.split('/');
+      let sugestao = "2027/2028";
+      if (partes.length === 2 && !isNaN(parseInt(partes[0], 10)) && !isNaN(parseInt(partes[1], 10))) {
+        sugestao = `${parseInt(partes[0], 10) + 1}/${parseInt(partes[1], 10) + 1}`;
+      }
+      document.getElementById('input-nova-epoca').value = sugestao;
+      document.getElementById('modal-virada').classList.remove('hidden');
+    }
+
+    function fecharModalViradaEpoca() {
+      document.getElementById('modal-virada').classList.add('hidden');
+    }
+
+    async function executarViradaEpoca(e) {
+      e.preventDefault();
+      const novaEpoca = document.getElementById('input-nova-epoca').value.trim();
+      if (!novaEpoca) return;
+
+      const btn = document.getElementById('btn-confirmar-virada');
+      btn.disabled = true;
+      btn.innerText = "A processar...";
+
+      try {
+        await db.collection('config_sistema').doc('epoca').set({
+          epocaAtual: novaEpoca,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        const batch = db.batch();
+        atletas.forEach(a => {
+          const ref = db.collection('atletas').doc(a.id);
+          batch.update(ref, {
+            emdStatus: 'pendente',
+            emdEpoca: novaEpoca,
+            epocaAtual: novaEpoca
+          });
+        });
+        await batch.commit();
+
+        fecharModalViradaEpoca();
+        await recarregarTudo();
+        alert(`Virada de época concluída para ${novaEpoca}. Todos os EMDs foram marcados como Pendentes.`);
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao executar a virada de época.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Confirmar Virada";
+      }
+    }
+
+    function renderizarTabelaEscaloes() {
+      const tbody = document.getElementById('tbody-escaloes');
+      tbody.innerHTML = '';
+
+      if (escaloes.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-neutral-500">Nenhum escalão cadastrado.</td></tr>';
+        return;
+      }
+
+      escaloes.forEach(esc => {
+        const qtd = atletas.filter(a => a.escalao === esc.nome).length;
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-neutral-50";
+        tr.innerHTML = `
+          <td class="p-3 font-semibold text-black">${esc.nome}</td>
+          <td class="p-3 text-center">${qtd}</td>
+          <td class="p-3 text-center whitespace-nowrap no-print">
+            <div class="flex justify-center gap-3">
+              <button onclick="editarEscalao('${esc.id}')" class="text-xs font-bold underline text-black">Editar</button>
+              <button onclick="apagarEscalao('${esc.id}', '${esc.nome.replace(/'/g, "\\'")}', ${qtd})" class="text-xs font-bold underline text-neutral-600 hover:text-black">Apagar</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editarEscalao(id) {
+      const esc = escaloes.find(e => e.id === id);
+      if (!esc) return;
+      escalaoEmEdicaoId = id;
+      document.getElementById('label-form-escalao').innerText = "EDITAR ESCALÃO";
+      document.getElementById('input-nome-escalao').value = esc.nome;
+      document.getElementById('btn-salvar-escalao').innerText = "Guardar Nome";
+      document.getElementById('btn-cancelar-escalao').classList.remove('hidden');
+    }
+
+    function cancelarEdicaoEscalao() {
+      escalaoEmEdicaoId = null;
+      document.getElementById('label-form-escalao').innerText = "NOVO ESCALÃO";
+      document.getElementById('input-nome-escalao').value = '';
+      document.getElementById('btn-salvar-escalao').innerText = "Adicionar";
+      document.getElementById('btn-cancelar-escalao').classList.add('hidden');
+    }
+
+    async function salvarEscalao(e) {
+      e.preventDefault();
+      const nomeNovo = document.getElementById('input-nome-escalao').value.trim();
+      if (!nomeNovo) return;
+
+      try {
+        if (escalaoEmEdicaoId) {
+          const antigo = escaloes.find(item => item.id === escalaoEmEdicaoId);
+          await db.collection('escaloes').doc(escalaoEmEdicaoId).update({ nome: nomeNovo });
+
+          if (antigo && antigo.nome !== nomeNovo) {
+            const batch = db.batch();
+            atletas.filter(a => a.escalao === antigo.nome).forEach(a => {
+              batch.update(db.collection('atletas').doc(a.id), { escalao: nomeNovo });
+            });
+            treinadores.forEach(t => {
+              if (Array.isArray(t.escaloesDesignados) && t.escaloesDesignados.includes(antigo.nome)) {
+                const atualizados = t.escaloesDesignados.map(x => x === antigo.nome ? nomeNovo : x);
+                batch.update(db.collection('treinadores').doc(t.id), {
+                  escaloesDesignados: atualizados,
+                  escalaoPrincipal: atualizados[0] || ''
+                });
+              }
+            });
+            await batch.commit();
+          }
+          cancelarEdicaoEscalao();
+        } else {
+          await db.collection('escaloes').add({
+            nome: nomeNovo,
+            criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          document.getElementById('input-nome-escalao').value = '';
+        }
+        await recarregarTudo();
+      } catch (err) {
+        alert("Erro ao guardar escalão.");
+      }
+    }
+
+    async function apagarEscalao(id, nome, qtdAtletas) {
+      if (qtdAtletas > 0) {
+        alert(`Existem ${qtdAtletas} atleta(s) alocado(s) em "${nome}". Mova-os primeiro antes de apagar o escalão.`);
+        return;
+      }
+      if (confirm(`Confirma a remoção do escalão "${nome}"?`)) {
+        try {
+          await db.collection('escaloes').doc(id).delete();
+          await recarregarTudo();
+        } catch (err) {
+          alert("Erro ao apagar escalão.");
+        }
+      }
+    }
+
+    function abrirFichaModal(id) {
+      const atleta = atletas.find(a => a.id === id);
+      if (!atleta) return;
+
+      const container = document.getElementById('conteudo-modal-ficha');
+      container.innerHTML = `
+        <div class="pdf-header">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <img src="logo.png" class="w-12 h-12 sm:w-14 sm:h-14 object-contain" alt="FC Académicos">
+            <div>
+              <div class="text-[9px] sm:text-[10px] font-bold tracking-widest text-neutral-500 uppercase">FC ACADÉMICOS · ÉPOCA ${atleta.epocaAtual || epocaAtual}</div>
+              <h2 class="text-base sm:text-lg font-black text-black uppercase tracking-tight">Ficha de Inscrição de Atleta</h2>
+            </div>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-[9px] sm:text-[10px] font-extrabold text-neutral-500 block uppercase tracking-wider">Escalão</span>
+            <span class="text-xs sm:text-sm font-black text-black uppercase">${atleta.escalao || 'Aguardando Escalão'}</span>
+          </div>
+        </div>
+        <div>
+          <div class="pdf-section-title">1. Dados Pessoais do Atleta</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="col-span-1 sm:col-span-2 md:col-span-3">
+              <div class="pdf-field-label">Nome Completo</div>
+              <div class="pdf-field-value text-sm sm:text-base">${atleta.nome || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">N.º Inscrição / Licença FPV</div>
+              <div class="pdf-field-value">${atleta.licenca || 'Pendente'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Data de Nascimento</div>
+              <div class="pdf-field-value">${atleta.dataNascimento || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Treinador Designado</div>
+              <div class="pdf-field-value">${atleta.treinadorNome || 'A definir'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Nacionalidade</div>
+              <div class="pdf-field-value">${atleta.nacionalidade || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Naturalidade</div>
+              <div class="pdf-field-value">${atleta.naturalidade || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Contacto Telefónico</div>
+              <div class="pdf-field-value">${atleta.telefone || '-'}</div>
+            </div>
+          </div>
+
+          <div class="pdf-section-title">2. Documentação & Saúde</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+            <div>
+              <div class="pdf-field-label">Doc. Identificação</div>
+              <div class="pdf-field-value">${atleta.documentoId || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">Validade Doc.</div>
+              <div class="pdf-field-value">${atleta.validadeDoc || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">NIF</div>
+              <div class="pdf-field-value">${atleta.nif || '-'}</div>
+            </div>
+            <div>
+              <div class="pdf-field-label">N.° Utente de Saúde</div>
+              <div class="pdf-field-value">${atleta.numeroUtente || '-'}</div>
+            </div>
+          </div>
+
+          <div class="pdf-section-title">3. Residência & Localização</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <div>
+              <div class="pdf-field-label">Código Postal</div>
+              <div class="pdf-field-value">${atleta.codigoPostal || '-'}</div>
+            </div>
+            <div class="col-span-1 sm:col-span-2">
+              <div class="pdf-field-label">Morada Residencial</div>
+              <div class="pdf-field-value">${atleta.morada || '-'}</div>
+            </div>
+          </div>
+
+          <div class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-neutral-300 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-center text-[10px] text-neutral-600">
+            <div>
+              <div class="border-b border-neutral-400 mb-1 h-8"></div>
+              <span>Assinatura do Atleta / Encarregado de Educação</span>
+            </div>
+            <div>
+              <div class="border-b border-neutral-400 mb-1 h-8"></div>
+              <span>Validação FC Académicos</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-export-modal-pdf').onclick = function() {
+        gerarPDFDiv('conteudo-modal-ficha', atleta.nome);
+      };
+      document.getElementById('modal-ficha').classList.remove('hidden');
+    }
+
+    function fecharModalFicha() {
+      document.getElementById('modal-ficha').classList.add('hidden');
+    }
+
+    function gerarPDFDiv(elementId, nomeAtleta) {
+      const element = document.getElementById(elementId);
+      const containerCard = document.getElementById('modal-container-card');
+      const nomeFinal = nomeAtleta || 'Atleta';
+
+      if (containerCard) {
+        containerCard.style.maxHeight = 'none';
+        containerCard.style.overflow = 'visible';
+      }
+
+      const opt = {
+        margin: [6, 6, 6, 6],
+        filename: `Ficha_Inscricao_${nomeFinal.replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        if (containerCard) {
+          containerCard.style.maxHeight = '92vh';
+          containerCard.style.overflowY = 'auto';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
