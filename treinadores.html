@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>FC Académicos · Cadastro de Treinadores</title>
+  <meta name="title" content="FC Académicos · Cadastro de Treinadores">
+  <meta name="description" content="Ficha completa de cadastro de treinadores e equipa técnica do FC Académicos.">
+
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    body {
+      background-color: #111111;
+      color: #171717;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    .label-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #404040;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .form-input-clean {
+      width: 100%;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.85rem;
+      color: #000000;
+      background-color: #fafafa;
+      outline: none;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .form-input-clean:focus {
+      background-color: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .section-divider {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #000000;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .escalao-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #d4d4d4;
+      border-radius: 0.5rem;
+      background-color: #fafafa;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #171717;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+      user-select: none;
+    }
+
+    .escalao-chip:has(input:checked) {
+      background-color: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#111111]">
+
+  <!-- CABEÇALHO -->
+  <header class="bg-black text-white py-6 md:py-7 px-4 sm:px-6 md:px-10 border-b border-neutral-800">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">
+            FC ACADÉMICOS · ÉPOCA <span id="header-epoca">2026/2027</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">
+            Cadastro de Treinadores
+          </h1>
+          <p class="text-xs text-neutral-400 mt-1">
+            Ficha completa de identificação, morada, documentação, inscrição FPV e designação de escalões.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-start sm:justify-end">
+        <a href="inscricao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Ficha Atleta
+        </a>
+        <a href="escaloes.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Consulta Escalões
+        </a>
+        <a href="distribuicao.html" class="px-3.5 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Distribuição
+        </a>
+        <a href="index.html" class="px-3.5 py-2 rounded-lg border border-white bg-white text-xs font-bold text-black hover:bg-neutral-200 transition">
+          Gestão
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 py-6 sm:py-8 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
+    <div class="max-w-5xl mx-auto">
+
+      <div id="aviso-erro-db" class="hidden mb-5 p-4 rounded-xl bg-white border-2 border-black text-xs text-neutral-900 space-y-1">
+        <div class="font-extrabold uppercase tracking-wider text-black">Detalhe do erro de base de dados:</div>
+        <div id="texto-erro-db" class="font-mono text-[11px] text-neutral-700"></div>
+      </div>
+
+      <div id="mensagem-sucesso" class="hidden mb-6 bg-white border-2 border-black rounded-2xl p-6 sm:p-8 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center mx-auto text-xl font-black">✓</div>
+        <h2 class="text-xl font-extrabold text-black">Treinador Guardado com Sucesso</h2>
+        <p id="resumo-treinador-guardado" class="text-xs sm:text-sm text-neutral-600 max-w-xl mx-auto"></p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button type="button" onclick="novoCadastro()" class="px-5 py-2.5 rounded-lg bg-black hover:bg-neutral-800 text-white text-xs font-bold transition">
+            Novo Cadastro
+          </button>
+          <a href="index.html" class="px-5 py-2.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-black text-xs font-bold border border-neutral-300 transition">
+            Ir para Gestão
+          </a>
+        </div>
+      </div>
+
+      <form id="form-treinador" onsubmit="guardarTreinador(event)" class="bg-white p-5 sm:p-7 md:p-8 rounded-2xl sm:rounded-3xl border border-neutral-200 space-y-8">
+
+        <!-- 01 DADOS DO TREINADOR & FPV -->
+        <div>
+          <h2 class="section-divider">01 Dados do Treinador & FPV</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+              <label class="label-title">NOME COMPLETO DO TREINADOR *</label>
+              <input type="text" id="treinador-nome" required placeholder="Nome completo" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">N.º DE INSCRIÇÃO NA FPV</label>
+              <input type="text" id="treinador-fpv" placeholder="Ex.: 4532" class="form-input-clean">
+              <span class="text-[11px] text-neutral-500 mt-1 block">Se ainda não tiver ou estiver em atualização, pode preencher depois.</span>
+            </div>
+
+            <div>
+              <label class="label-title">CONTACTO TELEFÓNICO *</label>
+              <input type="tel" id="treinador-telefone" required placeholder="Ex.: 912 000 000" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">E-MAIL</label>
+              <input type="email" id="treinador-email" placeholder="nome@exemplo.pt" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">DATA DE NASCIMENTO *</label>
+              <input type="date" id="treinador-nascimento" required class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">FUNÇÃO NA ÉPOCA</label>
+              <select id="treinador-funcao" class="form-input-clean">
+                <option value="Treinador Principal">Treinador Principal</option>
+                <option value="Treinador Adjunto">Treinador Adjunto</option>
+                <option value="Apoio / Formação">Apoio / Formação</option>
+                <option value="Coordenador / Direção Técnica">Coordenador / Direção Técnica</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="label-title">GRAU / HABILITAÇÃO (FPV / IPDJ)</label>
+              <input type="text" id="treinador-grau" placeholder="Ex.: Grau I, Grau II, Estagiário..." class="form-input-clean">
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 IDENTIFICAÇÃO, DOCUMENTAÇÃO & MORADA -->
+        <div>
+          <h2 class="section-divider">02 Identificação, Documentação & Morada</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <label class="label-title">TIPO DE DOCUMENTO *</label>
+              <select id="treinador-doc-tipo" required class="form-input-clean">
+                <option value="Cartão de Cidadão">Cartão de Cidadão (CC)</option>
+                <option value="Título de Residência">Título de Residência</option>
+                <option value="Passaporte">Passaporte</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="label-title">N.º DO DOCUMENTO *</label>
+              <input type="text" id="treinador-doc-numero" required placeholder="N.º CC / AR / Passaporte" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">VALIDADE DO DOCUMENTO</label>
+              <input type="date" id="treinador-doc-validade" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">NIF</label>
+              <input type="text" id="treinador-nif" placeholder="Ex.: 123456789" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">NACIONALIDADE</label>
+              <input type="text" id="treinador-nacionalidade" placeholder="Ex.: Portuguesa / Brasileira" class="form-input-clean">
+            </div>
+
+            <div>
+              <label class="label-title">CÓDIGO POSTAL *</label>
+              <input type="text" id="treinador-cp" required placeholder="Ex.: 4750-000" class="form-input-clean">
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="label-title">MORADA COMPLETA *</label>
+              <input type="text" id="treinador-morada" required placeholder="Rua, n.º, andar, freguesia / localidade" class="form-input-clean">
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 DESIGNAÇÃO DE ESCALÕES -->
+        <div>
+          <h2 class="section-divider">03 Designação de Escalões</h2>
+          <p class="text-xs text-neutral-500 mb-3">
+            Selecione um ou mais escalões designados. Se ficar em branco, entra como <strong>A aguardar designação</strong> para o coordenador definir na gestão.
+          </p>
+          <div id="container-escaloes-checks" class="flex flex-wrap gap-2">
+            <span class="text-xs text-neutral-400">A carregar escalões...</span>
+          </div>
+        </div>
+
+        <!-- 04 OBSERVAÇÕES INTERNAS -->
+        <div>
+          <h2 class="section-divider">04 Observações Internas</h2>
+          <div>
+            <label class="label-title">NOTAS (DISPONIBILIDADE, PAVILHÃO, OBSERVAÇÕES)</label>
+            <textarea id="treinador-notas" rows="3" placeholder="Opcional: notas para coordenação ou distribuição de treinos" class="form-input-clean"></textarea>
+          </div>
+        </div>
+
+        <!-- BOTÕES -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t border-neutral-200">
+          <button type="submit" id="btn-guardar-treinador" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider transition flex items-center justify-center gap-2">
+            <span id="txt-btn-guardar">Guardar Treinador</span>
+          </button>
+
+          <button type="button" onclick="limparFormulario()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold border border-neutral-300 transition">
+            Limpar
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </main>
+
+  <script>
+    const ESCALOES_PADRAO = [
+      "Minis A",
+      "Minis B",
+      "Minis A/B (Manhente)",
+      "Infantis A Fem.",
+      "Infantis B Fem.",
+      "Iniciadas A Fem.",
+      "Iniciadas B Fem.",
+      "Cadetes Fem.",
+      "Cadetes Masc.",
+      "Juvenis A Fem.",
+      "Juvenis B Fem.",
+      "Juvenis Masc.",
+      "Juniores A Fem.",
+      "Seniores Fem.",
+      "Seniores Masc.",
+      "Veteranos (+35 / +45 / Social)"
+    ];
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
+      authDomain: "gestaoescaloes.firebaseapp.com",
+      projectId: "gestaoescaloes",
+      storageBucket: "gestaoescaloes.firebasestorage.app",
+      messagingSenderId: "556102181401",
+      appId: "1:556102181401:web:950959d8b0493f9b7c8088",
+      measurementId: "G-CCJPK9595H"
+    };[cite: 2]
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    let epocaAtual = "2026/2027";
+
+    async function inicializarPagina() {
+      try {
+        const cfg = await db.collection('config_sistema').doc('epoca').get();
+        if (cfg.exists && cfg.data().epocaAtual) {
+          epocaAtual = cfg.data().epocaAtual;
+          document.getElementById('header-epoca').innerText = epocaAtual;
+        }
+      } catch (e) {}
+
+      let listaEscaloes = [...ESCALOES_PADRAO];
+      try {
+        const snap = await db.collection('escaloes').orderBy('nome', 'asc').get();
+        if (!snap.empty) {
+          const doBanco = snap.docs.map(d => d.data().nome).filter(Boolean);
+          listaEscaloes = Array.from(new Set([...listaEscaloes, ...doBanco]));
+        }
+      } catch (e) {}
+
+      const container = document.getElementById('container-escaloes-checks');
+      container.innerHTML = listaEscaloes.map(esc => `
+        <label class="escalao-chip">
+          <input type="checkbox" name="escalaoDesignado" value="${esc}" class="accent-black">
+          <span>${esc}</span>
+        </label>
+      `).join('');
+    }
+
+    function mostrarErroDb(mensagem) {
+      const box = document.getElementById('aviso-erro-db');
+      const txt = document.getElementById('texto-erro-db');
+      txt.innerText = mensagem;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function esconderErroDb() {
+      document.getElementById('aviso-erro-db').classList.add('hidden');
+      document.getElementById('texto-erro-db').innerText = '';
+    }
+
+    async function guardarTreinador(e) {
+      e.preventDefault();
+      esconderErroDb();
+
+      const btn = document.getElementById('btn-guardar-treinador');
+      const txtBtn = document.getElementById('txt-btn-guardar');
+      btn.disabled = true;
+      txtBtn.innerText = "A guardar...";
+
+      const selecionados = Array.from(document.querySelectorAll('input[name="escalaoDesignado"]:checked'))
+        .map(el => el.value);
+
+      const dados = {
+        nome: document.getElementById('treinador-nome').value.trim(),
+        numeroFpv: document.getElementById('treinador-fpv').value.trim(),
+        telefone: document.getElementById('treinador-telefone').value.trim(),
+        email: document.getElementById('treinador-email').value.trim(),
+        dataNascimento: document.getElementById('treinador-nascimento').value,
+        funcaoEpoca: document.getElementById('treinador-funcao').value,
+        grauTecnico: document.getElementById('treinador-grau').value.trim(),
+        documentoTipo: document.getElementById('treinador-doc-tipo').value,
+        documentoNumero: document.getElementById('treinador-doc-numero').value.trim(),
+        documentoValidade: document.getElementById('treinador-doc-validade').value,
+        nif: document.getElementById('treinador-nif').value.trim(),
+        nacionalidade: document.getElementById('treinador-nacionalidade').value.trim(),
+        codigoPostal: document.getElementById('treinador-cp').value.trim(),
+        morada: document.getElementById('treinador-morada').value.trim(),
+        escaloesDesignados: selecionados,
+        escalaoPrincipal: selecionados[0] || '',
+        statusDesignacao: selecionados.length > 0 ? 'designado' : 'aguardando_designacao',
+        notas: document.getElementById('treinador-notas').value.trim(),
+        epocaAtual: epocaAtual,
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+        atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        await db.collection('treinadores').add(dados);
+
+        document.getElementById('form-treinador').classList.add('hidden');
+        document.getElementById('resumo-treinador-guardado').innerText =
+          `${dados.nome} · ${dados.documentoTipo}: ${dados.documentoNumero} · Escalões: ${selecionados.length > 0 ? selecionados.join(', ') : 'A aguardar designação'}.`;
+        document.getElementById('mensagem-sucesso').classList.remove('hidden');
+      } catch (err) {
+        console.error("Erro Firestore ao guardar treinador:", err);
+        const backup = JSON.parse(localStorage.getItem('fca_treinadores_backup') || '[]');
+        backup.push({ ...dados, criadoEm: new Date().toISOString() });
+        localStorage.setItem('fca_treinadores_backup', JSON.stringify(backup));
+
+        mostrarErroDb(
+          `Firestore recusou ou falhou ao gravar (${err.code || 'erro_rede'}: ${err.message || err}). ` +
+          `Se o código for "permission-denied", verifique as regras de escrita da coleção "treinadores" no Firebase Console. ` +
+          `Foi guardada uma cópia local de segurança no navegador.`
+        );
+        alert("Erro ao guardar na base de dados.");
+      } finally {
+        btn.disabled = false;
+        txtBtn.innerText = "Guardar Treinador";
+      }
+    }
+
+    function limparFormulario() {
+      esconderErroDb();
+      document.getElementById('form-treinador').reset();
+    }
+
+    function novoCadastro() {
+      limparFormulario();
+      document.getElementById('mensagem-sucesso').classList.add('hidden');
+      document.getElementById('form-treinador').classList.remove('hidden');
+    }
+
+    inicializarPagina();
+  </script>
+</body>
+</html>
