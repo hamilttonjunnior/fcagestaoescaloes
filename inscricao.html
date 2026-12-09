@@ -4,46 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- TÍTULO E METADADOS PRINCIPAIS -->
   <title>FC Académicos · Ficha de Inscrição de Atleta</title>
   <meta name="title" content="FC Académicos · Ficha de Inscrição de Atleta">
   <meta name="description" content="Formulário oficial de inscrição de atletas do FC Académicos para a época 2026/2027.">
 
-  <!-- OPEN GRAPH (WHATSAPP & REDES SOCIAIS) -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://hamilttonjunnior.github.io/inscricoesafcacademicos/">
-  <meta property="og:site_name" content="FC Académicos">
-  <meta property="og:title" content="FC Académicos · Ficha de Inscrição de Atleta">
-  <meta property="og:description" content="Formulário oficial de inscrição e renovação de atletas do FC Académicos - Época 2026/2027.">
-  <meta property="og:image" content="https://hamilttonjunnior.github.io/inscricoesafcacademicos/logo.png">
-  <meta property="og:image:secure_url" content="https://hamilttonjunnior.github.io/inscricoesafcacademicos/logo.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="300">
-  <meta property="og:image:height" content="300">
-
-  <!-- FAVICON PARA NAVEGADORES -->
   <link rel="icon" type="image/png" href="logo.png">
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- html2pdf.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <!-- SDK do Firebase (Compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
   <style>
     body {
-      background-color: #0f172a;
-      color: #334155;
+      background-color: #111111;
+      color: #171717;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     }
 
     .label-title {
-      font-size: 0.725rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      color: #475569;
-      letter-spacing: 0.04em;
+      color: #404040;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       margin-bottom: 0.4rem;
       display: block;
@@ -51,47 +34,46 @@
 
     .form-input-clean {
       width: 100%;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #d4d4d4;
       border-radius: 0.5rem;
       padding: 0.65rem 0.85rem;
       font-size: 0.875rem;
-      color: #0f172a;
-      background-color: #f8fafc;
+      color: #000000;
+      background-color: #fafafa;
       outline: none;
-      transition: all 0.2s ease-in-out;
+      transition: all 0.15s ease-in-out;
     }
 
     .form-input-clean:focus {
       background-color: #ffffff;
-      border-color: #0284c7;
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
     }
 
     .section-header {
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #0f172a;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #000000;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       padding-bottom: 0.5rem;
-      border-bottom: 2px solid #e2e8f0;
+      border-bottom: 2px solid #171717;
       margin-bottom: 1.25rem;
     }
 
     .sub-text {
       font-size: 0.725rem;
-      color: #64748b;
+      color: #525252;
       margin-top: 0.35rem;
-      line-height: 1.25;
+      line-height: 1.3;
     }
 
-    /* ESTILOS ESPECÍFICOS PARA O POPUP / DOCUMENTO PDF IMPRESSO */
     .pdf-document {
       background: #ffffff;
-      color: #1e293b;
+      color: #171717;
       padding: 1.25rem;
       font-family: 'Segoe UI', system-ui, sans-serif;
     }
@@ -107,7 +89,7 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 1rem;
-      border-bottom: 2px solid #0f172a;
+      border-bottom: 2px solid #000000;
       padding-bottom: 1rem;
       margin-bottom: 1.25rem;
     }
@@ -121,21 +103,22 @@
     }
 
     .pdf-section-title {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      color: #0284c7;
+      color: #171717;
+      background-color: #f5f5f5;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 0.25rem;
+      border-left: 3px solid #000000;
+      padding: 0.3rem 0.6rem;
       margin-top: 1rem;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.6rem;
     }
 
     .pdf-field-label {
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 700;
-      color: #64748b;
+      color: #525252;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -143,43 +126,44 @@
     .pdf-field-value {
       font-size: 0.85rem;
       font-weight: 600;
-      color: #0f172a;
+      color: #000000;
       margin-top: 0.1rem;
       word-break: break-word;
     }
 
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; color: black !important; padding: 0 !important; }
+      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
       .print-card { box-shadow: none !important; border: none !important; max-width: 100% !important; padding: 0 !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-900">
+<body class="min-h-screen flex flex-col bg-[#111111]">
 
-  <!-- CABEÇALHO ESCURO -->
-  <header class="bg-[#0b0f19] text-white py-6 md:py-8 px-4 sm:px-6 md:px-12 border-b border-slate-800/80 no-print">
+  <!-- CABEÇALHO PRETO / GRAFITE -->
+  <header class="bg-black text-white py-6 md:py-8 px-4 sm:px-6 md:px-12 border-b border-neutral-800 no-print">
     <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
 
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 w-full md:w-auto">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-2xl p-2 flex items-center justify-center shadow-lg shrink-0">
-          <img id="club-logo" src="logo.png" alt="FC Académicos" class="max-h-full max-w-full object-contain">
+        <!-- ESPAÇO PARA LOGO DO CLUBE -->
+        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-2xl p-2 flex items-center justify-center border border-neutral-300 shrink-0">
+          <img id="club-logo" src="logo.png" alt="Logo FC Académicos" class="max-h-full max-w-full object-contain">
         </div>
         <div>
-          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-sky-400 uppercase">FC ACADÉMICOS · ÉPOCA 2026 / 2027</div>
+          <div class="text-[10px] sm:text-[11px] font-bold tracking-widest text-neutral-400 uppercase">FC ACADÉMICOS · ÉPOCA 2026 / 2027</div>
           <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mt-0.5 tracking-tight">Ficha de Inscrição de Atleta</h1>
-          <p class="text-xs text-slate-400 mt-1 max-w-2xl">
-            Preencha os dados do/a atleta. A alocação de escalão e treinador será definida pela coordenação técnica e será gerada a ficha oficial em PDF.
+          <p class="text-xs text-neutral-400 mt-1 max-w-2xl">
+            Preencha os dados do/a atleta. O escalão e o treinador serão definidos pela coordenação e será gerada a ficha em PDF.
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-3 w-full md:w-auto justify-end">
-        <button onclick="mudarAba('inscricao')" id="btn-tab-form" class="hidden px-4 py-2 rounded-lg border border-slate-700 bg-slate-800 text-xs font-semibold text-white hover:bg-slate-700 transition">
+      <div class="flex items-center gap-2.5 w-full md:w-auto justify-end">
+        <button onclick="mudarAba('inscricao')" id="btn-tab-form" class="hidden px-4 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
           Formulário
         </button>
-        <button onclick="mudarAba('admin')" id="btn-tab-admin" class="px-4 py-2 rounded-lg border border-slate-700 bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800 transition">
-          Gestão / Registos
+        <button onclick="mudarAba('admin')" id="btn-tab-admin" class="px-4 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-xs font-semibold text-white hover:bg-neutral-800 transition">
+          Registos & Fichas
         </button>
       </div>
 
@@ -187,27 +171,25 @@
   </header>
 
   <!-- CONTEÚDO PRINCIPAL -->
-  <main class="flex-1 py-6 sm:py-10 px-3 sm:px-6 bg-slate-100 text-slate-800">
+  <main class="flex-1 py-6 sm:py-10 px-3 sm:px-6 bg-neutral-100 text-neutral-900">
     <div class="max-w-5xl mx-auto">
 
-      <!-- ========================================== -->
-      <!-- SECÇÃO 1: FORMULÁRIO DE REGISTO            -->
-      <!-- ========================================== -->
+      <!-- SECÇÃO 1: FORMULÁRIO DE REGISTO -->
       <section id="sec-inscricao" class="block">
-        <div id="form-container" class="print-card bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-200/90 p-4 sm:p-8 md:p-12 max-w-5xl mx-auto">
+        <div id="form-container" class="print-card bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-neutral-200 p-4 sm:p-8 md:p-12 max-w-5xl mx-auto">
 
-          <!-- BANNER DE AVISO DE EDIÇÃO -->
-          <div id="banner-edicao" class="hidden mb-6 sm:mb-8 p-4 bg-amber-50 border border-amber-300 rounded-2xl flex flex-col sm:flex-row gap-2 sm:gap-0 justify-between items-start sm:items-center text-xs text-amber-900 shadow-sm">
-            <span class="font-medium">⚠️ A editar a ficha de: <strong id="nome-atleta-editando"></strong></span>
-            <button type="button" onclick="cancelarEdicao()" class="text-amber-900 underline hover:no-underline font-bold">Cancelar Edição</button>
+          <!-- BANNER DE EDIÇÃO -->
+          <div id="banner-edicao" class="hidden mb-6 sm:mb-8 p-4 bg-neutral-100 border border-neutral-400 rounded-2xl flex flex-col sm:flex-row gap-2 sm:gap-0 justify-between items-start sm:items-center text-xs text-neutral-900">
+            <span class="font-medium">A editar a ficha de: <strong id="nome-atleta-editando"></strong></span>
+            <button type="button" onclick="cancelarEdicao()" class="text-black underline hover:no-underline font-bold">Cancelar Edição</button>
           </div>
 
           <form id="athleteForm" onsubmit="salvarAtleta(event)" class="space-y-6 sm:space-y-8">
 
-            <!-- SECÇÃO 1: DADOS DO ATLETA -->
+            <!-- DADOS PESSOAIS -->
             <div>
               <div class="section-header">
-                <span>👤</span> Dados Pessoais & Enquadramento Inicial
+                <span>01</span> Dados Pessoais & Enquadramento Inicial
               </div>
 
               <div class="space-y-4 sm:space-y-6">
@@ -220,7 +202,7 @@
                   <div>
                     <label class="label-title">N.º DE INSCRIÇÃO / LICENÇA FPV</label>
                     <input type="text" id="licenca" placeholder="Ex.: 123456 (opcional no 1.º registo)" class="form-input-clean">
-                    <p class="sub-text">Se ainda não tiver número FPV, deixe em branco e atualize posteriormente na gestão.</p>
+                    <p class="sub-text">Se ainda não tiver número FPV, deixe em branco e atualize depois.</p>
                   </div>
                   <div>
                     <label class="label-title">COMPROMISSO GRUPO/EQUIPA DESPORTO ESCOLAR *</label>
@@ -253,7 +235,7 @@
                       <option value="Seniores">Seniores</option>
                       <option value="Veteranos">Veteranos</option>
                     </select>
-                    <p class="sub-text">A inscrição entra como <strong>Aguardando Escalão</strong> até validação e atribuição do coordenador.</p>
+                    <p class="sub-text">Entra como <strong>Aguardando Escalão</strong> até validação do coordenador.</p>
                   </div>
                 </div>
 
@@ -281,10 +263,10 @@
               </div>
             </div>
 
-            <!-- SECÇÃO 2: DOCUMENTOS E IDENTIFICAÇÃO -->
+            <!-- DOCUMENTOS E IDENTIFICAÇÃO -->
             <div>
               <div class="section-header">
-                <span>🪪</span> Documentos de Identificação
+                <span>02</span> Documentos de Identificação
               </div>
 
               <div class="space-y-4 sm:space-y-6">
@@ -312,10 +294,10 @@
               </div>
             </div>
 
-            <!-- SECÇÃO 3: CONTACTOS E RESIDÊNCIA -->
+            <!-- CONTACTOS E RESIDÊNCIA -->
             <div>
               <div class="section-header">
-                <span>📍</span> Contactos & Localização
+                <span>03</span> Contactos & Localização
               </div>
 
               <div class="space-y-4 sm:space-y-6">
@@ -338,13 +320,13 @@
             </div>
 
             <!-- BOTÕES DE AÇÃO -->
-            <div class="no-print pt-6 sm:pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <button type="submit" id="btnSalvar" class="w-full sm:w-auto bg-slate-900 hover:bg-black text-white font-semibold text-xs px-6 py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 002-2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+            <div class="no-print pt-6 sm:pt-8 border-t border-neutral-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button type="submit" id="btnSalvar" class="w-full sm:w-auto bg-black hover:bg-neutral-800 text-white font-semibold text-xs px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
                 <span id="btnSalvarTexto">Guardar & Gerar Ficha em PDF</span>
               </button>
 
-              <button type="button" onclick="limparFormulario()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs px-5 py-3.5 rounded-xl flex items-center justify-center gap-1.5 transition sm:ml-auto">
+              <button type="button" onclick="limparFormulario()" class="w-full sm:w-auto bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-semibold text-xs px-5 py-3.5 rounded-xl border border-neutral-300 flex items-center justify-center gap-1.5 transition sm:ml-auto">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                 Limpar
               </button>
@@ -355,15 +337,12 @@
         </div>
       </section>
 
-      <!-- ========================================== -->
-      <!-- SECÇÃO 2: CONSULTA / REGISTOS (BASE)       -->
-      <!-- ========================================== -->
+      <!-- SECÇÃO 2: CONSULTA / REGISTOS -->
       <section id="sec-admin" class="hidden">
 
-        <!-- Caixa de Login -->
-        <div id="admin-login-box" class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 mt-4 sm:mt-6">
-          <h2 class="text-xl font-bold text-slate-900 text-center mb-1">Acesso Reservado</h2>
-          <p class="text-xs text-slate-500 text-center mb-6">Coordenação, Direção & Suporte</p>
+        <div id="admin-login-box" class="max-w-md mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-neutral-200 mt-4 sm:mt-6">
+          <h2 class="text-xl font-bold text-black text-center mb-1">Acesso Reservado</h2>
+          <p class="text-xs text-neutral-500 text-center mb-6">Coordenação, Direção & Suporte</p>
 
           <form onsubmit="autenticarAdmin(event)" class="space-y-4">
             <div>
@@ -380,26 +359,24 @@
           </form>
         </div>
 
-        <!-- Dashboard de Registos -->
-        <div id="admin-dashboard" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200">
+        <div id="admin-dashboard" class="hidden print-card bg-white p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl shadow-sm border border-neutral-200">
 
-          <div class="no-print border-b border-slate-100 pb-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div class="no-print border-b border-neutral-200 pb-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <span id="user-badge" class="bg-neutral-100 text-neutral-800 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Sessão Ativa</span>
-              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Atletas Registados na Base de Dados</h2>
+              <span id="user-badge" class="bg-neutral-200 text-neutral-900 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">Sessão Ativa</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-black mt-2">Atletas Registados & Reimpressão de Fichas</h2>
             </div>
             <div class="flex flex-wrap gap-2 w-full md:w-auto">
               <button onclick="window.print()" class="bg-black hover:bg-neutral-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition flex items-center justify-center gap-1.5 flex-1 md:flex-none">
-                🖨️ Imprimir Lista Geral
+                Imprimir Lista
               </button>
-              <button onclick="logoutAdmin()" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-red-200 transition">
+              <button onclick="logoutAdmin()" class="bg-neutral-100 hover:bg-neutral-200 text-neutral-900 text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-neutral-300 transition">
                 Sair
               </button>
             </div>
           </div>
 
-          <!-- Filtros -->
-          <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div class="no-print grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-neutral-50 p-4 rounded-xl border border-neutral-200">
             <div>
               <label class="label-title">PESQUISAR NOME / NIF / FPV</label>
               <input type="text" id="filtro-pesquisa" onkeyup="filtrarTabela()" placeholder="Digite para procurar..." class="form-input-clean">
@@ -421,16 +398,15 @@
               </select>
             </div>
             <div class="flex items-end">
-              <span id="total-registos" class="text-xs text-slate-500 font-semibold mb-2">Total de registos: 0</span>
+              <span id="total-registos" class="text-xs text-neutral-600 font-semibold mb-2">Total de registos: 0</span>
             </div>
           </div>
 
-          <!-- Tabela -->
           <div class="overflow-x-auto -mx-4 sm:mx-0">
             <div class="inline-block min-w-full align-middle px-4 sm:px-0">
               <table class="min-w-full text-left border-collapse text-xs md:text-sm">
                 <thead>
-                  <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold uppercase text-[11px]">
+                  <tr class="bg-neutral-100 border-b border-neutral-300 text-neutral-800 font-bold uppercase text-[11px]">
                     <th class="p-3 whitespace-nowrap">Nome do Atleta</th>
                     <th class="p-3 whitespace-nowrap">Escalão</th>
                     <th class="p-3 whitespace-nowrap">N.º FPV</th>
@@ -440,7 +416,7 @@
                     <th class="p-3 no-print text-center whitespace-nowrap">Ações</th>
                   </tr>
                 </thead>
-                <tbody id="tabela-atletas-body" class="divide-y divide-slate-200 text-slate-800">
+                <tbody id="tabela-atletas-body" class="divide-y divide-neutral-200 text-neutral-900">
                 </tbody>
               </table>
             </div>
@@ -453,32 +429,27 @@
     </div>
   </main>
 
-  <!-- ========================================== -->
-  <!-- MODAL POPUP: FICHA OFICIAL GERADA / PDF     -->
-  <!-- ========================================== -->
-  <div id="modal-ficha" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
-    <div id="modal-container-card" class="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-6 md:p-8 max-h-[92vh] overflow-y-auto relative shadow-2xl border border-slate-100">
+  <!-- MODAL POPUP: FICHA OFICIAL GERADA / PDF -->
+  <div id="modal-ficha" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
+    <div id="modal-container-card" class="bg-white rounded-2xl sm:rounded-3xl max-w-3xl w-full p-4 sm:p-6 md:p-8 max-h-[92vh] overflow-y-auto relative shadow-2xl border border-neutral-300">
 
-      <!-- Topo Modal -->
-      <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+      <div class="flex justify-between items-center border-b border-neutral-200 pb-3 mb-4">
         <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Registo Concluído</span>
-          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Ficha Oficial de Inscrição</h3>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-800 bg-neutral-200 px-2.5 py-1 rounded-full">Registo Guardado</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-black mt-1">Ficha Oficial de Inscrição</h3>
         </div>
-        <button onclick="fecharModal()" class="text-slate-400 hover:text-slate-700 font-bold text-2xl px-2">&times;</button>
+        <button onclick="fecharModal()" class="text-neutral-500 hover:text-black font-bold text-2xl px-2">&times;</button>
       </div>
 
-      <!-- Conteúdo Formatado do Documento A4 Oficial -->
-      <div id="conteudo-modal-ficha" class="pdf-document border rounded-2xl shadow-sm">
+      <div id="conteudo-modal-ficha" class="pdf-document border border-neutral-300 rounded-2xl">
       </div>
 
-      <!-- Ações do Modal -->
-      <div class="mt-6 flex flex-col sm:flex-row justify-end gap-2.5 border-t border-slate-100 pt-4">
-        <button onclick="fecharModal()" class="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+      <div class="mt-6 flex flex-col sm:flex-row justify-end gap-2.5 border-t border-neutral-200 pt-4">
+        <button onclick="fecharModal()" class="w-full sm:w-auto px-5 py-2.5 text-xs font-semibold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl border border-neutral-300 transition">
           Fechar
         </button>
-        <button id="btn-export-modal-pdf" onclick="" class="w-full sm:w-auto px-6 py-2.5 text-xs font-semibold text-white bg-slate-900 hover:bg-black rounded-xl shadow-md transition flex items-center justify-center gap-2">
-          📄 Descarregar Ficha em PDF
+        <button id="btn-export-modal-pdf" onclick="" class="w-full sm:w-auto px-6 py-2.5 text-xs font-semibold text-white bg-black hover:bg-neutral-800 rounded-xl transition flex items-center justify-center gap-2">
+          Descarregar / Reimprimir PDF
         </button>
       </div>
 
@@ -488,7 +459,6 @@
   <script>
     const EPOCA_ATUAL = "2026/2027";
 
-    // CREDENCIAIS DA EQUIPA (USERNAMES SIMPLES)
     const USUARIOS_AUTORIZADOS = {
       "diogosendim": { pass: "FCA2026!Presidente", nome: "Diogo Sendim (Presidente)" },
       "carlosmartins": { pass: "FCA2026!DirTecnico", nome: "Carlos Martins (Diretor Técnico)" },
@@ -496,7 +466,6 @@
       "pedropavezzi": { pass: "FCA2026!AdminPavezzi", nome: "Pedro Pavezzi (Informática)" }
     };
 
-    // CHAVES DO NOVO FIREBASE (gestaoescaloes)
     const firebaseConfig = {
       apiKey: "AIzaSyCSfEu-j0lWc1Uy37SaSHQM5qcsLZWLNQY",
       authDomain: "gestaoescaloes.firebaseapp.com",
@@ -516,7 +485,6 @@
     let atletaIdEditando = null;
     let registroOriginalEditando = null;
 
-    // NAVEGAÇÃO DE ABAS
     function mudarAba(aba) {
       const secInscricao = document.getElementById('sec-inscricao');
       const secAdmin = document.getElementById('sec-admin');
@@ -533,7 +501,6 @@
       }
     }
 
-    // LOGIN ADMIN
     function autenticarAdmin(event) {
       event.preventDefault();
       const user = document.getElementById('login-user').value.trim().toLowerCase();
@@ -555,7 +522,6 @@
       document.getElementById('login-pass').value = '';
     }
 
-    // SUBMETER DADOS PARA FIREBASE E ABRIR POPUP DE PDF
     async function salvarAtleta(event) {
       event.preventDefault();
       const btn = document.getElementById('btnSalvar');
@@ -589,7 +555,6 @@
         let registroFinal = { ...dadosBase };
 
         if (atletaIdEditando) {
-          // Preserva escalão oficial, treinador e status EMD já definidos na gestão
           registroFinal = {
             ...registroOriginalEditando,
             ...dadosBase,
@@ -597,7 +562,6 @@
           };
           await db.collection('atletas').doc(atletaIdEditando).update(dadosBase);
         } else {
-          // Novo registo: entra aguardando definição de escalão e treinador pelo coordenador
           const novoRegistro = {
             ...dadosBase,
             escalao: "",
@@ -628,7 +592,6 @@
       }
     }
 
-    // PREENCHER E ABRIR O POPUP DE DOCUMENTO OFICIAL
     function abrirFichaModalComDados(atleta) {
       const container = document.getElementById('conteudo-modal-ficha');
       const escalaoExibicao = atleta.escalao
@@ -640,13 +603,13 @@
           <div class="flex items-center gap-3 sm:gap-4">
             <img src="logo.png" class="w-12 h-12 sm:w-14 sm:h-14 object-contain" alt="FC Académicos">
             <div>
-              <div class="text-[9px] sm:text-[10px] font-bold tracking-widest text-slate-500 uppercase">FC ACADÉMICOS · ÉPOCA ${atleta.epocaAtual || EPOCA_ATUAL}</div>
-              <h2 class="text-base sm:text-lg font-black text-slate-900 uppercase tracking-tight">Ficha de Inscrição de Atleta</h2>
+              <div class="text-[9px] sm:text-[10px] font-bold tracking-widest text-neutral-500 uppercase">FC ACADÉMICOS · ÉPOCA ${atleta.epocaAtual || EPOCA_ATUAL}</div>
+              <h2 class="text-base sm:text-lg font-black text-black uppercase tracking-tight">Ficha de Inscrição de Atleta</h2>
             </div>
           </div>
           <div class="text-left sm:text-right">
-            <span class="text-[9px] sm:text-[10px] font-extrabold text-slate-400 block uppercase tracking-wider">Escalão</span>
-            <span class="text-xs sm:text-sm font-black text-sky-600 uppercase">${escalaoExibicao}</span>
+            <span class="text-[9px] sm:text-[10px] font-extrabold text-neutral-500 block uppercase tracking-wider">Escalão</span>
+            <span class="text-xs sm:text-sm font-black text-black uppercase">${escalaoExibicao}</span>
           </div>
         </div>
 
@@ -723,13 +686,13 @@
             </div>
           </div>
 
-          <div class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-center text-[10px] text-slate-500">
+          <div class="mt-6 sm:mt-8 pt-4 sm:pt-6 border-t border-neutral-300 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-center text-[10px] text-neutral-600">
             <div>
-              <div class="border-b border-slate-300 mb-1 h-8"></div>
+              <div class="border-b border-neutral-400 mb-1 h-8"></div>
               <span>Assinatura do Atleta / Encarregado de Educação</span>
             </div>
             <div>
-              <div class="border-b border-slate-300 mb-1 h-8"></div>
+              <div class="border-b border-neutral-400 mb-1 h-8"></div>
               <span>Validação FC Académicos</span>
             </div>
           </div>
@@ -752,7 +715,6 @@
       document.getElementById('modal-ficha').classList.add('hidden');
     }
 
-    // CARREGAR DADOS DO ATLETA NO FORMULÁRIO PARA EDIÇÃO
     function editarAtleta(id) {
       const atleta = listaAtletasGeral.find(a => a.id === id);
       if (!atleta) return;
@@ -789,10 +751,9 @@
       limparFormulario();
     }
 
-    // CONSULTAR DADOS
     async function carregarAtletas() {
       const tbody = document.getElementById('tabela-atletas-body');
-      tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-500">A carregar registos...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-500">A carregar registos...</td></tr>';
 
       try {
         const snapshot = await db.collection('atletas').orderBy('criadoEm', 'desc').get();
@@ -805,7 +766,7 @@
         renderizarTabela(listaAtletasGeral);
       } catch (error) {
         console.error("Erro Firestore:", error);
-        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-red-500">Erro ao carregar do Firestore.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-800">Erro ao carregar do Firestore.</td></tr>';
       }
     }
 
@@ -815,32 +776,32 @@
       tbody.innerHTML = '';
 
       if (dados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-500">Nenhum registo encontrado.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-neutral-500">Nenhum registo encontrado.</td></tr>';
         return;
       }
 
       dados.forEach(item => {
         const escalaoBadge = item.escalao
-          ? `<span class="font-semibold text-slate-900">${item.escalao}</span>`
-          : `<span class="text-amber-700 bg-amber-50 border border-amber-200 text-[11px] font-semibold px-2 py-0.5 rounded-full">Aguardando Escalão</span>`;
+          ? `<span class="font-semibold text-black">${item.escalao}</span>`
+          : `<span class="text-neutral-700 bg-neutral-200 text-[11px] font-semibold px-2 py-0.5 rounded-full">Aguardando Escalão</span>`;
 
         const emdBadge = item.emdStatus === 'em_dia'
-          ? `<span class="text-emerald-700 bg-emerald-50 border border-emerald-200 text-[11px] font-semibold px-2 py-0.5 rounded-full">Em Dia</span>`
-          : `<span class="text-rose-700 bg-rose-50 border border-rose-200 text-[11px] font-semibold px-2 py-0.5 rounded-full">Pendente</span>`;
+          ? `<span class="text-white bg-neutral-800 text-[11px] font-semibold px-2 py-0.5 rounded-full">EMD OK</span>`
+          : `<span class="text-neutral-800 bg-neutral-200 border border-neutral-400 text-[11px] font-semibold px-2 py-0.5 rounded-full">EMD Pendente</span>`;
 
         const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-50 border-b border-slate-100";
+        tr.className = "hover:bg-neutral-50 border-b border-neutral-200";
         tr.innerHTML = `
-          <td class="p-3 font-semibold text-slate-900 whitespace-nowrap">${item.nome || '-'}</td>
+          <td class="p-3 font-semibold text-black whitespace-nowrap">${item.nome || '-'}</td>
           <td class="p-3 whitespace-nowrap">${escalaoBadge}</td>
           <td class="p-3 whitespace-nowrap">${item.licenca || 'Pendente'}</td>
           <td class="p-3 whitespace-nowrap">${item.dataNascimento || '-'}</td>
           <td class="p-3 whitespace-nowrap">${emdBadge}</td>
           <td class="p-3 whitespace-nowrap">${item.telefone || '-'}</td>
           <td class="p-3 no-print text-center flex justify-center gap-3 whitespace-nowrap">
-            <button onclick="editarAtleta('${item.id}')" class="text-amber-600 hover:text-amber-800 font-bold" title="Editar Ficha">✏️</button>
-            <button onclick="abrirFichaModal('${item.id}')" class="text-indigo-600 hover:text-indigo-800 font-bold" title="Ver e Gerar PDF Completo">📄</button>
-            <button onclick="eliminarAtleta('${item.id}')" class="text-red-600 hover:text-red-800 font-bold" title="Eliminar">🗑️</button>
+            <button onclick="editarAtleta('${item.id}')" class="text-neutral-700 hover:text-black font-bold text-xs underline" title="Editar Ficha">Editar</button>
+            <button onclick="abrirFichaModal('${item.id}')" class="text-black hover:underline font-bold text-xs" title="Ver e Reimprimir PDF">PDF</button>
+            <button onclick="eliminarAtleta('${item.id}')" class="text-neutral-600 hover:text-black font-bold text-xs underline" title="Eliminar">Excluir</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -881,7 +842,6 @@
       }
     }
 
-    // LIMPAR FORMULÁRIO E RESET AO MODO DE EDIÇÃO
     function limparFormulario() {
       document.getElementById('athleteForm').reset();
       document.getElementById('nacionalidade').value = "Portuguesa";
@@ -891,7 +851,6 @@
       document.getElementById('btnSalvarTexto').innerText = "Guardar & Gerar Ficha em PDF";
     }
 
-    // FUNÇÃO CORRIGIDA DE GERAÇÃO DE PDF SEM CORTE
     function gerarPDFDiv(elementId, nomeAtleta) {
       const element = document.getElementById(elementId);
       const containerCard = document.getElementById('modal-container-card');
